@@ -26,6 +26,9 @@ import {VipUserDetailPage} from './pages/Vip/VipUserDetailPage';
 import {AnalyticsRoute} from './pages/Analytics/AnalyticsRoute';
 import {RechargePackagesPage} from './pages/RechargePackages/RechargePackagesPage';
 import {RewardCampaignsPage} from './pages/RewardCampaigns/RewardCampaignsPage';
+import {RechargeOffersPage} from './pages/RechargeOffers/RechargeOffersPage';
+import {PushNotificationsPage} from './pages/PushNotifications/PushNotificationsPage';
+import {WithdrawalRulesPage} from './pages/WithdrawalRules/WithdrawalRulesPage';
 import {GiftsPage} from './pages/Gifts/GiftsPage';
 import {CallRatesPage} from './pages/CallRates/CallRatesPage';
 import {MoneySettingsPage} from './pages/MoneySettings/MoneySettingsPage';
@@ -265,6 +268,30 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <RewardCampaignsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/recharge-offers"
+            element={
+              <ProtectedRoute>
+                <RechargeOffersPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/withdrawal-rules"
+            element={
+              <ProtectedRoute>
+                <WithdrawalRulesPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/push-notifications"
+            element={
+              <ProtectedRoute>
+                <PushNotificationsPage />
               </ProtectedRoute>
             }
           />

@@ -20,6 +20,9 @@ import {
   Gift,
   Sparkles,
   Coins,
+  Hourglass,
+  Bell,
+  Wallet as WalletIcon,
 } from 'lucide-react';
 
 export type NavItem = {
@@ -64,6 +67,9 @@ export const adminNavItems: NavItem[] = [
   {id: 'vip', label: 'VIP', to: '/vip', icon: Crown, ready: true},
   {id: 'recharge-packages', label: 'Recharge Packages', to: '/recharge-packages', icon: Package, ready: true},
   {id: 'reward-campaigns', label: 'Recharge Campaigns', to: '/reward-campaigns', icon: Sparkles, ready: true},
+  {id: 'recharge-offers', label: 'Recharge Offers', to: '/recharge-offers', icon: Hourglass, ready: true},
+  {id: 'withdrawal-rules', label: 'Withdrawal Rules', to: '/withdrawal-rules', icon: WalletIcon, ready: true},
+  {id: 'push-notifications', label: 'Push Notifications', to: '/push-notifications', icon: Bell, ready: true},
   {id: 'gifts', label: 'Gifts', to: '/gifts', icon: Gift, ready: true},
   {id: 'call-rates', label: 'Call Rates', to: '/call-rates', icon: Timer, ready: true},
   {id: 'money-settings', label: 'Monetary Config', to: '/money-settings', icon: Coins, ready: true},
