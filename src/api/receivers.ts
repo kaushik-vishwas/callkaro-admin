@@ -16,7 +16,8 @@ export type ReceiverStage =
   | 'active'
   | 'suspended'
   | 'blocked'
-  | 'rejected';
+  | 'rejected'
+  | 'deleted';
 export type ReceiverPresence = 'online' | 'offline';
 
 export type AdminReceiverListItem = {

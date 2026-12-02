@@ -10,6 +10,7 @@ const STAGE_LABELS: Record<ReceiverStage, string> = {
   // Admin block is shown the same as a suspension.
   blocked: 'Suspended',
   rejected: 'Rejected',
+  deleted: 'Deleted',
 };
 
 // Fallback when an older backend only sends the simplified status.
