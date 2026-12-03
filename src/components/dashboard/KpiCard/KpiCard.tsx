@@ -9,7 +9,7 @@ export function KpiCard({item}: {item: KpiItem}) {
 
   return (
     <article
-      className={`${styles.card} ${hasBreakdown ? styles.hasPopup : ''}`}
+      className={`${styles.card} ${hasBreakdown ? styles.hasPopup : ''} ${item.tone === 'danger' ? styles.danger : ''}`}
       tabIndex={hasBreakdown ? 0 : undefined}
       aria-describedby={hasBreakdown ? popupId : undefined}>
       <p className={styles.label}>{item.label}</p>

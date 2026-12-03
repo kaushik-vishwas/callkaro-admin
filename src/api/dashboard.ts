@@ -7,6 +7,8 @@ export type KpiItem = {
   /** Small secondary line under the value, e.g. "+12 in last 7 days". */
   hint?: string;
   trend?: 'up' | 'down';
+  /** 'danger' renders the value in red. */
+  tone?: 'danger';
   /** Per-category counts shown in a popup on hover (failure cards). */
   breakdown?: {id: string; label: string; value: number}[];
 };

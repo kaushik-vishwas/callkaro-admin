@@ -114,3 +114,7 @@
   background: var(--color-success-soft);
   color: var(--color-success);
 }
+
+.danger .value {
+  color: #dc2626;
+}

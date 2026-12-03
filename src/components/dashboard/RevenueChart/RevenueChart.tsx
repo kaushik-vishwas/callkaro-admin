@@ -75,7 +75,7 @@ export function RevenueChart({series, actions, loading}: Props) {
   return (
     <section className={styles.card}>
       <div className={styles.header}>
-        <h2 className={styles.title}>Revenue Analytics</h2>
+        <h2 className={styles.title}>Admin Earnings (coins)</h2>
         {actions}
       </div>
       <div
