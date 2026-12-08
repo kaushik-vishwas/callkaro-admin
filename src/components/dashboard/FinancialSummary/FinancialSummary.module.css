@@ -1,0 +1,530 @@
+/* ---------- Section shell ---------- */
+
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-bottom: 28px;
+  font-family: var(--font-sans);
+  color: var(--color-text);
+}
+
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+/* ---------- Period toggle (sliding pill) ---------- */
+
+.segmented {
+  --seg-count: 4;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--seg-count), minmax(96px, 1fr));
+  padding: 4px;
+  background: var(--color-field);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+}
+
+.segmentThumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / var(--seg-count));
+  transform: translateX(calc(var(--active-index, 0) * 100%));
+  background: var(--color-surface);
+  border-radius: var(--radius-full);
+  box-shadow: 0 1px 3px rgba(17, 24, 39, 0.1);
+  transition: transform 0.22s ease;
+}
+
+.segment {
+  position: relative;
+  z-index: 1;
+  border: 0;
+  background: transparent;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.15s ease;
+}
+
+.segment:hover {
+  color: var(--color-text);
+}
+
+.segment:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+  border-radius: var(--radius-full);
+}
+
+.segmentActive {
+  color: var(--color-text);
+}
+
+/* ---------- Body + grid ---------- */
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: opacity 0.18s ease;
+}
+
+.refreshing {
+  opacity: 0.6;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.emptyNote {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-field);
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.error {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ---------- Card ---------- */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px 20px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  min-width: 0;
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.iconBubble {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+}
+
+.brand {
+  background: var(--color-brand-soft);
+  color: var(--color-brand-hover);
+}
+
+.amber {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.green {
+  background: var(--color-success-soft);
+  color: #047857;
+}
+
+.blue {
+  background: #e0ecff;
+  color: #1d4ed8;
+}
+
+/* ---------- Stats ---------- */
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.statLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.statValue {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.statValueLg {
+  font-size: 26px;
+  letter-spacing: -0.03em;
+}
+
+.statHint {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+/* ---------- Block (label + value + bar) ---------- */
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--color-border);
+}
+
+.blockHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.blockValue {
+  font-size: 16px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.footnote {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+
+.footnote:empty {
+  display: none;
+}
+
+.footnote > svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* ---------- Stacked bars ---------- */
+
+.stackBar {
+  display: flex;
+  height: 10px;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-field);
+}
+
+.stackBar > span {
+  height: 100%;
+  transition: width 0.3s ease;
+}
+
+.segTalk {
+  background: var(--color-brand);
+}
+
+.segGift {
+  background: var(--color-accent);
+}
+
+.segAdmin {
+  background: #f59e0b;
+}
+
+.segAgent {
+  background: #3b82f6;
+}
+
+.segReceiver {
+  background: var(--color-success);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.legend > span,
+.payoutSplit > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dotTalk,
+.dotGift,
+.dotPaid,
+.dotPending {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.dotTalk {
+  background: var(--color-brand);
+}
+
+.dotGift {
+  background: var(--color-accent);
+}
+
+.dotPaid {
+  background: var(--color-success);
+}
+
+.dotPending {
+  background: var(--color-warning);
+}
+
+/* ---------- Revenue gross / retained / pool ---------- */
+
+.grossRow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 560px) {
+  .grossRow {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Revenue share list ---------- */
+
+.shareList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shareRow {
+  display: grid;
+  grid-template-columns: auto auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.shareRow:last-child {
+  border-bottom: 0;
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.swatchAdmin {
+  background: #f59e0b;
+}
+
+.swatchAgent {
+  background: #3b82f6;
+}
+
+.swatchReceiver {
+  background: var(--color-success);
+}
+
+.shareIcon {
+  color: var(--color-text-secondary);
+}
+
+.shareLabel {
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.shareAmount {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 15px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.shareCfg {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+/* ---------- Payouts ---------- */
+
+.payout {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.payout + .payout {
+  padding-top: 14px;
+  border-top: 1px dashed var(--color-border);
+}
+
+.payoutHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.payoutLabel {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.payoutTotal {
+  font-size: 15px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress {
+  height: 8px;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: #fde68a;
+}
+
+.progressPaid {
+  display: block;
+  height: 100%;
+  background: var(--color-success);
+  border-radius: var(--radius-full);
+  transition: width 0.3s ease;
+}
+
+.payoutSplit {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.payoutSplit em {
+  font-style: normal;
+  color: var(--color-text-muted);
+}
+
+/* ---------- Loading skeleton ---------- */
+
+.skeletonGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 900px) {
+  .skeletonGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.skeletonCard {
+  height: 220px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(90deg, var(--color-field) 25%, #e9ecf1 37%, var(--color-field) 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.2s ease infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .segmentThumb,
+  .body,
+  .stackBar > span,
+  .progressPaid,
+  .skeletonCard {
+    transition: none;
+    animation: none;
+  }
+}

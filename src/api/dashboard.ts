@@ -9,6 +9,8 @@ export type KpiItem = {
   trend?: 'up' | 'down';
   /** 'danger' renders the value in red. */
   tone?: 'danger';
+  /** Makes the whole card a link to this app route. */
+  href?: string;
   /** Per-category counts shown in a popup on hover (failure cards). */
   breakdown?: {id: string; label: string; value: number}[];
 };
@@ -110,5 +112,46 @@ export async function fetchDashboard({
   if (sections?.length) qs.set('sections', sections.join(','));
   return apiRequest<{dashboard: Partial<DashboardData>}>(
     `/admin/dashboard?${qs.toString()}`,
+  );
+}
+
+export type FinancialPeriod = 'daily' | 'monthly' | 'last90' | 'all';
+
+export type FinancialSummary = {
+  period: FinancialPeriod;
+  from: string;
+  recharge: {
+    income: number;
+    coinsConsumed: {talk: number; gifts: number; total: number};
+    unusedWalletBalanceCoins: number;
+    unusedWalletBalanceNote: string;
+  };
+  platform: {
+    grossInr: number;
+    retainedInr: number;
+    receiverPoolInr: number;
+    pool: {
+      admin: {pct: number; inr: number};
+      agent: {pct: number; inr: number};
+      receiver: {pct: number; inr: number};
+    };
+  };
+  distribution: {
+    configuredPercents: {admin: number; agent: number; receiver: number};
+    admin: {inr: number; sharePct: number};
+    agent: {inr: number; sharePct: number};
+    receiver: {inr: number; sharePct: number};
+    total: number;
+  };
+  payouts: {
+    agent: {paid: number; pending: number; tracked: boolean; note: string};
+    receiver: {paid: number; paidCount: number; pending: number; pendingCount: number};
+  };
+  admin: {previousWithdrawals: number; eligibleWithdrawal: number; tracked: boolean; note: string};
+};
+
+export async function fetchFinancialSummary(period: FinancialPeriod) {
+  return apiRequest<{summary: FinancialSummary}>(
+    `/admin/dashboard/financial?period=${period}`,
   );
 }

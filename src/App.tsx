@@ -24,6 +24,7 @@ import {VipPlansPage} from './pages/Vip/VipPlansPage';
 import {VipUsersPage} from './pages/Vip/VipUsersPage';
 import {VipUserDetailPage} from './pages/Vip/VipUserDetailPage';
 import {AnalyticsRoute} from './pages/Analytics/AnalyticsRoute';
+import {AdminEarningsPage} from './pages/AdminEarnings/AdminEarningsPage';
 import {RechargePackagesPage} from './pages/RechargePackages/RechargePackagesPage';
 import {RewardCampaignsPage} from './pages/RewardCampaigns/RewardCampaignsPage';
 import {RechargeOffersPage} from './pages/RechargeOffers/RechargeOffersPage';
@@ -84,6 +85,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <DashboardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin-earnings"
+            element={
+              <ProtectedRoute>
+                <AdminEarningsPage />
               </ProtectedRoute>
             }
           />

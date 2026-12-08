@@ -118,3 +118,9 @@
 .danger .value {
   color: #dc2626;
 }
+
+.linkWrap {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}

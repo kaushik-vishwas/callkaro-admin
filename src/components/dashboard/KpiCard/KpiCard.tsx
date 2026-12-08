@@ -1,4 +1,5 @@
 import {useId} from 'react';
+import {Link} from 'react-router-dom';
 import {TrendingUp} from 'lucide-react';
 import type {KpiItem} from '../../../api/dashboard';
 import styles from './KpiCard.module.css';
@@ -7,7 +8,7 @@ export function KpiCard({item}: {item: KpiItem}) {
   const popupId = useId();
   const hasBreakdown = Boolean(item.breakdown?.length);
 
-  return (
+  const card = (
     <article
       className={`${styles.card} ${hasBreakdown ? styles.hasPopup : ''} ${item.tone === 'danger' ? styles.danger : ''}`}
       tabIndex={hasBreakdown ? 0 : undefined}
@@ -37,5 +38,13 @@ export function KpiCard({item}: {item: KpiItem}) {
         </div>
       ) : null}
     </article>
+  );
+
+  return item.href ? (
+    <Link to={item.href} className={styles.linkWrap}>
+      {card}
+    </Link>
+  ) : (
+    card
   );
 }

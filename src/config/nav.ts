@@ -23,6 +23,7 @@ import {
   Hourglass,
   Bell,
   Wallet as WalletIcon,
+  IndianRupee,
 } from 'lucide-react';
 
 export type NavItem = {
@@ -64,6 +65,7 @@ export const adminNavItems: NavItem[] = [
   {id: 'tickets', label: 'Tickets', to: '/tickets', icon: Ticket, ready: true},
   {id: 'transactions', label: 'Transactions', to: '/transactions', icon: ArrowLeftRight, ready: true},
   {id: 'withdrawals', label: 'Withdrawals', to: '/withdrawals', icon: Wallet, ready: true},
+  {id: 'admin-earnings', label: 'Admin Earnings', to: '/admin-earnings', icon: IndianRupee, ready: true},
   {id: 'vip', label: 'VIP', to: '/vip', icon: Crown, ready: true},
   {id: 'recharge-packages', label: 'Recharge Packages', to: '/recharge-packages', icon: Package, ready: true},
   {id: 'reward-campaigns', label: 'Recharge Campaigns', to: '/reward-campaigns', icon: Sparkles, ready: true},

@@ -6,6 +6,7 @@ import {RevenueChart} from '../../components/dashboard/RevenueChart/RevenueChart
 import {IdealTimeChart} from '../../components/dashboard/IdealTimeChart/IdealTimeChart';
 import {RangeFilter} from '../../components/dashboard/RangeFilter/RangeFilter';
 import {IdleReceiversProfile} from '../../components/dashboard/IdleReceiversProfile/IdleReceiversProfile';
+import {FinancialSummary} from '../../components/dashboard/FinancialSummary/FinancialSummary';
 import {
   fetchDashboard,
   type DashboardData,
@@ -136,6 +137,8 @@ export function DashboardPage() {
             </button>
           </div>
         ) : null}
+
+        <FinancialSummary />
 
         {!data && anyLoading ? (
           <p className={styles.loading}>Loading live metrics…</p>
