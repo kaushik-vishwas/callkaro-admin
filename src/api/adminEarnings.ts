@@ -16,6 +16,8 @@ export type AdminEarningsSummary = {
   rechargePaid: number;
   rechargedCoins: number;
   netAdmin: number;
+  /** Current coin value (coins per ₹1), as configured by the admin. */
+  coinsPerRupee: number;
 };
 
 export async function fetchAdminEarnings(days: number) {
