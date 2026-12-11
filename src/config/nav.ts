@@ -69,6 +69,7 @@ export const adminNavItems: NavItem[] = [
   {id: 'vip', label: 'VIP', to: '/vip', icon: Crown, ready: true},
   {id: 'recharge-packages', label: 'Recharge Packages', to: '/recharge-packages', icon: Package, ready: true},
   {id: 'reward-campaigns', label: 'Recharge Campaigns', to: '/reward-campaigns', icon: Sparkles, ready: true},
+  {id: 'weekly-targets', label: 'Weekly Targets', to: '/weekly-targets', icon: Trophy, ready: true},
   {id: 'recharge-offers', label: 'Recharge Offers', to: '/recharge-offers', icon: Hourglass, ready: true},
   {id: 'withdrawal-rules', label: 'Withdrawal Rules', to: '/withdrawal-rules', icon: WalletIcon, ready: true},
   {id: 'push-notifications', label: 'Push Notifications', to: '/push-notifications', icon: Bell, ready: true},

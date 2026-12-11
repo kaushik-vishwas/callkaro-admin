@@ -14,6 +14,15 @@ export type AdminAgentListItem = {
   joinedAt: string;
   lastActive: string;
   receivers: number;
+  /** Connected calls across the agent's receivers. */
+  calls?: number;
+  /** Total completed call time across the agent's receivers, e.g. "4 min 5 sec". */
+  talkTimeLabel?: string;
+  /** Coins earned across the agent's receivers (calls + gifts + chat). */
+  coinsEarned?: number;
+  callCoinsEarned?: number;
+  giftCoinsEarned?: number;
+  chatCoinsEarned?: number;
   revenue: number;
   commission: number;
   pending: number;

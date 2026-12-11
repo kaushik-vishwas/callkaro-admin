@@ -27,6 +27,7 @@ import {AnalyticsRoute} from './pages/Analytics/AnalyticsRoute';
 import {AdminEarningsPage} from './pages/AdminEarnings/AdminEarningsPage';
 import {RechargePackagesPage} from './pages/RechargePackages/RechargePackagesPage';
 import {RewardCampaignsPage} from './pages/RewardCampaigns/RewardCampaignsPage';
+import {WeeklyTargetsPage} from './pages/WeeklyTargets/WeeklyTargetsPage';
 import {RechargeOffersPage} from './pages/RechargeOffers/RechargeOffersPage';
 import {PushNotificationsPage} from './pages/PushNotifications/PushNotificationsPage';
 import {WithdrawalRulesPage} from './pages/WithdrawalRules/WithdrawalRulesPage';
@@ -277,6 +278,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <RewardCampaignsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/weekly-targets"
+            element={
+              <ProtectedRoute>
+                <WeeklyTargetsPage />
               </ProtectedRoute>
             }
           />

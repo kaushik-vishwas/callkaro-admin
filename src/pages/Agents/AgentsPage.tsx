@@ -174,7 +174,16 @@ export function AgentsPage() {
             'Name',
             'Email',
             'Phone',
+            'Location',
             'Receivers',
+            'Calls',
+            'Total Talk Time',
+            'Total Earned Coins',
+            'Coins from Calls',
+            'Coins from Gifts',
+            'Coins from Chat',
+            'Profile Limit',
+            'Per-minute Charge',
             'Receiver Earnings',
             'Agent Earnings',
             'Pending Payout',
@@ -188,7 +197,16 @@ export function AgentsPage() {
             agent.name,
             agent.email,
             agent.phone || '',
+            agent.location || '',
             agent.receivers,
+            agent.calls ?? 0,
+            agent.talkTimeLabel ?? '0 sec',
+            agent.coinsEarned ?? 0,
+            agent.callCoinsEarned ?? 0,
+            agent.giftCoinsEarned ?? 0,
+            agent.chatCoinsEarned ?? 0,
+            agent.profileLimit ?? '',
+            agent.perMinuteCharge ?? '',
             agent.revenue,
             agent.commission,
             agent.pending,
@@ -363,10 +381,23 @@ export function AgentsPage() {
                 <tr>
                   <th>Agent</th>
                   <th>Agent ID</th>
+                  <th>Phone</th>
+                  <th>Email</th>
+                  <th>Location</th>
                   <th>Receivers</th>
+                  <th>Calls</th>
+                  <th>Total Talk Time</th>
+                  <th>Total Earned Coins</th>
+                  <th>🪙 from Calls</th>
+                  <th>🪙 from Gifts</th>
+                  <th>🪙 from Chat</th>
+                  <th>Profile Limit</th>
+                  <th>Per-min Charge</th>
                   <th>Receiver Earnings</th>
                   <th>Agent Earnings</th>
                   <th>Pending Payout</th>
+                  <th>Joined</th>
+                  <th>Last Active</th>
                   <th>Rank</th>
                   <th>Status</th>
                   <th>Actions</th>
@@ -375,7 +406,7 @@ export function AgentsPage() {
               <tbody>
                 {!loading && rows.length === 0 ? (
                   <tr>
-                    <td colSpan={9} className={styles.emptyCell}>
+                    <td colSpan={22} className={styles.emptyCell}>
                       <EmptyTableState label="No agents found. Create one to get started." />
                     </td>
                   </tr>
@@ -392,12 +423,29 @@ export function AgentsPage() {
                       </Link>
                     </td>
                     <td>{agent.code}</td>
+                    <td>{agent.phone || '—'}</td>
+                    <td>{agent.email || '—'}</td>
+                    <td>{agent.location || '—'}</td>
                     <td>{agent.receivers}</td>
+                    <td>{formatNumber(agent.calls ?? 0)}</td>
+                    <td>{agent.talkTimeLabel ?? '0 sec'}</td>
+                    <td>{formatNumber(agent.coinsEarned ?? 0)}</td>
+                    <td>{formatNumber(agent.callCoinsEarned ?? 0)}</td>
+                    <td>{formatNumber(agent.giftCoinsEarned ?? 0)}</td>
+                    <td>{formatNumber(agent.chatCoinsEarned ?? 0)}</td>
+                    <td>{agent.profileLimit ?? '—'}</td>
+                    <td>
+                      {agent.perMinuteCharge != null
+                        ? formatInr(agent.perMinuteCharge)
+                        : '—'}
+                    </td>
                     <td>{formatInr(agent.revenue)}</td>
                     <td className={styles.earnings}>
                       {formatInr(agent.commission)}
                     </td>
                     <td>{formatInr(agent.pending)}</td>
+                    <td>{agent.joinedAt || '—'}</td>
+                    <td>{agent.lastActive || '—'}</td>
                     <td className={styles.rank}>#{agent.rank}</td>
                     <td>
                       <AgentStatusBadge status={agent.status} />
