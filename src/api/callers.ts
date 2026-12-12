@@ -1,6 +1,6 @@
 import {apiRequest} from './client';
 
-export type CallerStatus = 'active' | 'inactive' | 'blocked' | 'suspended';
+export type CallerStatus = 'active' | 'inactive' | 'blocked' | 'suspended' | 'deleted';
 
 export type AdminCallerListItem = {
   id: string;
@@ -120,7 +120,7 @@ export async function resetCallerPassword(id: string, newPassword?: string) {
 
 export async function updateCallerStatus(
   id: string,
-  action: 'block' | 'suspend' | 'activate' | 'unblock' | 'warn',
+  action: 'block' | 'suspend' | 'activate' | 'unblock' | 'warn' | 'delete',
   reason?: string,
 ) {
   return apiRequest<{caller: AdminCallerProfile}>(`/admin/callers/${id}`, {

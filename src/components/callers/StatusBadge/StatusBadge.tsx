@@ -7,6 +7,7 @@ const labels: Record<CallerStatus, string> = {
   inactive: 'Suspended',
   blocked: 'Suspended',
   suspended: 'Suspended',
+  deleted: 'Deleted',
 };
 
 const tone: Record<CallerStatus, string> = {
@@ -14,6 +15,7 @@ const tone: Record<CallerStatus, string> = {
   inactive: 'suspended',
   blocked: 'suspended',
   suspended: 'suspended',
+  deleted: 'deleted',
 };
 
 export function StatusBadge({status}: {status: CallerStatus}) {

@@ -1,4 +1,4 @@
-export type CallerStatus = 'active' | 'inactive' | 'blocked' | 'suspended';
+export type CallerStatus = 'active' | 'inactive' | 'blocked' | 'suspended' | 'deleted';
 
 export type CallerListItem = {
   id: string;

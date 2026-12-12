@@ -1,0 +1,30 @@
+/* Print / Save as PDF for the analytics pages. Only the analytics content is printed. */
+@page {
+  size: A4 landscape;
+  margin: 10mm;
+}
+
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+
+  #analytics-print-area,
+  #analytics-print-area * {
+    visibility: visible !important;
+    overflow: visible !important;
+  }
+
+  #analytics-print-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  #analytics-print-area .analyticsNoPrint {
+    display: none !important;
+  }
+}

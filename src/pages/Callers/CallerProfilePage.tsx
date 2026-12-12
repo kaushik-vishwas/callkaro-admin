@@ -14,6 +14,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import {DashboardShell} from '../../components/layout/DashboardShell/DashboardShell';
+import {Trash2} from 'lucide-react';
 import {CallerAvatar} from '../../components/callers/CallerAvatar/CallerAvatar';
 import {StatusBadge} from '../../components/callers/StatusBadge/StatusBadge';
 import {VipBadge} from '../../components/callers/VipBadge/VipBadge';
@@ -84,7 +85,7 @@ function CallActivityChart({
   );
 }
 
-type DialogKind = 'suspend' | 'activate' | 'reset' | null;
+type DialogKind = 'suspend' | 'activate' | 'reset' | 'delete' | null;
 
 export function CallerProfilePage() {
   const {callerId = ''} = useParams();
@@ -137,7 +138,7 @@ export function CallerProfilePage() {
   }
 
   async function onConfirmModeration(reason: string) {
-    if (!profile || (dialog !== 'suspend' && dialog !== 'activate')) {
+    if (!profile || (dialog !== 'suspend' && dialog !== 'activate' && dialog !== 'delete')) {
       return;
     }
     setDialogBusy(true);
@@ -146,7 +147,11 @@ export function CallerProfilePage() {
       const result = await updateCallerStatus(profile.id, dialog, reason);
       setProfile(result.caller);
       setActionMessage(
-        dialog === 'suspend' ? 'Caller suspended.' : 'Caller activated.',
+        dialog === 'suspend'
+          ? 'Caller suspended.'
+          : dialog === 'delete'
+            ? 'Caller deleted. Record kept.'
+            : 'Caller activated.',
       );
       setDialog(null);
     } catch (err) {
@@ -316,7 +321,7 @@ export function CallerProfilePage() {
               <section className={styles.card}>
                 <h2 className={styles.cardTitle}>Admin Actions</h2>
                 <div className={styles.actions}>
-                  {needsActivate ? (
+                  {profile?.status === 'deleted' ? null : needsActivate ? (
                     <button
                       type="button"
                       className={styles.action}
@@ -354,6 +359,18 @@ export function CallerProfilePage() {
                   >
                     <KeyRound size={15} />
                     Reset Password
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.actionWarn}
+                    disabled={profile?.status === 'deleted'}
+                    onClick={() => {
+                      setDialogError('');
+                      setDialog('delete');
+                    }}
+                  >
+                    <Trash2 size={15} />
+                    Delete Caller
                   </button>
                   <button
                     type="button"
@@ -549,6 +566,17 @@ export function CallerProfilePage() {
         ) : null}
       </div>
 
+      <CallerConfirmModal
+        open={dialog === 'delete'}
+        title="Delete Caller"
+        description={`Delete ${profile?.name || 'this caller'}? The record is kept and marked Deleted. They can no longer log in.`}
+        confirmLabel="Delete Caller"
+        tone="danger"
+        busy={dialogBusy}
+        error={dialogError}
+        onClose={closeDialog}
+        onConfirm={onConfirmModeration}
+      />
       <CallerConfirmModal
         open={dialog === 'suspend'}
         title="Suspend Caller"

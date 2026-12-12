@@ -170,7 +170,7 @@ export async function fetchReceiver(id: string) {
 
 export async function updateReceiverStatus(
   id: string,
-  action: 'block' | 'suspend' | 'activate' | 'warn',
+  action: 'block' | 'suspend' | 'activate' | 'warn' | 'delete',
   reason?: string,
 ) {
   return apiRequest<{receiver: AdminReceiverProfile}>(

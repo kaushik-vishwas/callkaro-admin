@@ -1,5 +1,5 @@
 import {useCallback, useEffect, useState} from 'react';
-import {ChevronLeft, ChevronRight, MoreVertical, Search} from 'lucide-react';
+import {ChevronLeft, ChevronRight, Search} from 'lucide-react';
 import {Link, Navigate, useSearchParams} from 'react-router-dom';
 import {DashboardShell} from '../../components/layout/DashboardShell/DashboardShell';
 import {StatCard} from '../../components/franchise/StatCard/StatCard';
@@ -10,6 +10,7 @@ import {
 import {TicketDetailsModal} from '../../components/tickets/TicketDetailsModal/TicketDetailsModal';
 import {SupportTicketDetailsModal} from '../../components/tickets/TicketDetailsModal/SupportTicketDetailsModal';
 import {EmptyTableState} from '../../components/shared/EmptyTableState/EmptyTableState';
+import {RowActionMenu} from '../../components/shared/RowActionMenu/RowActionMenu';
 import {ApiError} from '../../api/client';
 import {
   fetchReportStats,
@@ -68,7 +69,6 @@ export function TicketsPage() {
     null,
   );
   const [selectedReportId, setSelectedReportId] = useState<string | null>(null);
-  const [menuOpenId, setMenuOpenId] = useState<string | null>(null);
   const [actionBusy, setActionBusy] = useState(false);
   const [actionError, setActionError] = useState('');
 
@@ -163,7 +163,6 @@ export function TicketsPage() {
 
   function goToPage(next: number) {
     setPage(Math.min(totalPages, Math.max(1, next)));
-    setMenuOpenId(null);
   }
 
   function onModeChange(next: Mode) {
@@ -172,7 +171,6 @@ export function TicketsPage() {
     }
     setMode(next);
     setPage(1);
-    setMenuOpenId(null);
     setSelectedSupportId(null);
     setSelectedReportId(null);
     setActionError('');
@@ -185,7 +183,6 @@ export function TicketsPage() {
   function onTabChange(next: 'caller' | 'receiver') {
     setUserType(next);
     setPage(1);
-    setMenuOpenId(null);
   }
 
   function patchSupport(next: SupportTicketItem) {
@@ -269,7 +266,7 @@ export function TicketsPage() {
 
   return (
     <DashboardShell>
-      <div className={styles.page} onClick={() => setMenuOpenId(null)}>
+      <div className={styles.page}>
         <header className={styles.header}>
           <div>
             <h1 className={styles.title}>Tickets</h1>
@@ -492,40 +489,18 @@ export function TicketsPage() {
                         </td>
                         <td>{ticket.createdLabel}</td>
                         <td>
-                          <div className={styles.actionWrap}>
-                            <button
-                              type="button"
-                              className={styles.menuBtn}
-                              aria-label={`Actions for ${ticket.code}`}
-                              onClick={event => {
-                                event.stopPropagation();
-                                setMenuOpenId(current =>
-                                  current === ticket.id ? null : ticket.id,
-                                );
-                              }}
-                            >
-                              <MoreVertical size={16} />
-                            </button>
-                            {menuOpenId === ticket.id ? (
-                              <div
-                                className={styles.menu}
-                                role="menu"
-                                onClick={event => event.stopPropagation()}
-                              >
-                                <button
-                                  type="button"
-                                  role="menuitem"
-                                  onClick={() => {
-                                    setActionError('');
-                                    setSelectedSupportId(ticket.id);
-                                    setMenuOpenId(null);
-                                  }}
-                                >
-                                  View details
-                                </button>
-                              </div>
-                            ) : null}
-                          </div>
+                          <RowActionMenu
+  label={`Actions for ${ticket.code}`}
+  actions={[
+    {
+      label: 'View details',
+      onSelect: () => {
+        setActionError('');
+        setSelectedSupportId(ticket.id);
+      },
+    },
+  ]}
+/>
                         </td>
                       </tr>
                     ))
@@ -548,40 +523,18 @@ export function TicketsPage() {
                       </td>
                       <td>{ticket.createdLabel}</td>
                       <td>
-                        <div className={styles.actionWrap}>
-                          <button
-                            type="button"
-                            className={styles.menuBtn}
-                            aria-label={`Actions for ${ticket.code}`}
-                            onClick={event => {
-                              event.stopPropagation();
-                              setMenuOpenId(current =>
-                                current === ticket.id ? null : ticket.id,
-                              );
-                            }}
-                          >
-                            <MoreVertical size={16} />
-                          </button>
-                          {menuOpenId === ticket.id ? (
-                            <div
-                              className={styles.menu}
-                              role="menu"
-                              onClick={event => event.stopPropagation()}
-                            >
-                              <button
-                                type="button"
-                                role="menuitem"
-                                onClick={() => {
-                                  setActionError('');
-                                  setSelectedReportId(ticket.id);
-                                  setMenuOpenId(null);
-                                }}
-                              >
-                                View details
-                              </button>
-                            </div>
-                          ) : null}
-                        </div>
+                        <RowActionMenu
+  label={`Actions for ${ticket.code}`}
+  actions={[
+    {
+      label: 'View details',
+      onSelect: () => {
+        setActionError('');
+        setSelectedReportId(ticket.id);
+      },
+    },
+  ]}
+/>
                       </td>
                     </tr>
                   ))

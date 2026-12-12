@@ -10,6 +10,7 @@ import {
   TriangleAlert,
 } from 'lucide-react';
 import {DashboardShell} from '../../components/layout/DashboardShell/DashboardShell';
+import {Trash2} from 'lucide-react';
 import {CallerAvatar} from '../../components/callers/CallerAvatar/CallerAvatar';
 import {StatusBadge} from '../../components/callers/StatusBadge/StatusBadge';
 import {VipBadge} from '../../components/callers/VipBadge/VipBadge';
@@ -113,19 +114,21 @@ export function CallersPage() {
 
   async function runAction(
     caller: AdminCallerListItem,
-    action: 'suspend' | 'activate',
+    action: 'suspend' | 'activate' | 'delete',
   ) {
     const question =
-      action === 'suspend'
-        ? `Suspend ${caller.name}? Access will be paused until activated again.`
-        : `Activate ${caller.name}? They will be able to log in again.`;
+      action === 'delete'
+        ? `Delete ${caller.name}? The record is kept and marked Deleted. They can no longer log in.`
+        : action === 'suspend'
+          ? `Suspend ${caller.name}? Access will be paused until activated again.`
+          : `Activate ${caller.name}? They will be able to log in again.`;
     if (!window.confirm(question)) return;
     setBusyId(caller.id);
     setError('');
     try {
       await updateCallerStatus(caller.id, action);
       setNotice(
-        `${caller.name} has been ${action === 'suspend' ? 'suspended' : 'activated'}.`,
+        `${caller.name} has been ${action === 'suspend' ? 'suspended' : action === 'delete' ? 'deleted' : 'activated'}.`,
       );
       await load();
     } catch (err) {
@@ -381,6 +384,16 @@ export function CallersPage() {
                           disabled={caller.status !== 'active' || busyId === caller.id}
                         >
                           <PauseCircle size={15} />
+                        </button>
+                        <button
+                          type="button"
+                          className={styles.iconBtnDanger}
+                          title="Delete"
+                          aria-label={`Delete ${caller.name}`}
+                          onClick={() => void runAction(caller, 'delete')}
+                          disabled={caller.status === 'deleted' || busyId === caller.id}
+                        >
+                          <Trash2 size={15} />
                         </button>
                       </div>
                     </td>

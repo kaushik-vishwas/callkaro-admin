@@ -10,6 +10,7 @@ import {
   TriangleAlert,
 } from 'lucide-react';
 import {DashboardShell} from '../../components/layout/DashboardShell/DashboardShell';
+import {Trash2} from 'lucide-react';
 import {CallerAvatar} from '../../components/callers/CallerAvatar/CallerAvatar';
 import {ReceiverStatusBadge} from '../../components/receivers/ReceiverStatusBadge/ReceiverStatusBadge';
 import {
@@ -143,6 +144,28 @@ export function ReceiversPage({view = 'all'}: {view?: 'all' | 'top'}) {
     const clamped = Math.min(totalPages, Math.max(1, next));
     setPage(clamped);
     setJump(String(clamped));
+  }
+
+  async function onDelete(receiver: AdminReceiverListItem) {
+    if (
+      !window.confirm(
+        `Delete ${receiver.name}? The record is kept and marked Deleted. They can no longer sign in.`,
+      )
+    ) {
+      return;
+    }
+    setBusyId(receiver.id);
+    try {
+      await updateReceiverStatus(receiver.id, 'delete');
+      setNotice(`${receiver.name} has been deleted.`);
+      await load();
+    } catch (err) {
+      setError(
+        err instanceof ApiError ? err.message : 'Failed to delete receiver.',
+      );
+    } finally {
+      setBusyId(null);
+    }
   }
 
   async function onSuspend(receiver: AdminReceiverListItem) {
@@ -489,6 +512,16 @@ export function ReceiversPage({view = 'all'}: {view?: 'all' | 'top'}) {
                           }
                         >
                           <PauseCircle size={15} />
+                        </button>
+                        <button
+                          type="button"
+                          className={styles.iconBtnDanger}
+                          title={receiver.stage === 'deleted' ? 'Already deleted' : 'Delete'}
+                          aria-label={`Delete ${receiver.name}`}
+                          onClick={() => void onDelete(receiver)}
+                          disabled={receiver.stage === 'deleted' || busyId === receiver.id}
+                        >
+                          <Trash2 size={15} />
                         </button>
                       </div>
                     </td>

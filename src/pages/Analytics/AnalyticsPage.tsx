@@ -12,6 +12,7 @@ import {AgentsTab} from './tabs/AgentsTab';
 import {GrossProfitTab} from './tabs/GrossProfitTab';
 import {NetProfitTab} from './tabs/NetProfitTab';
 import styles from './AnalyticsPage.module.css';
+import './analyticsPrint.css';
 
 type AnalyticsPageProps = {
   tab: AnalyticsTabId;
@@ -79,6 +80,19 @@ function TabContent({
   }
 }
 
+/** Opens the browser print dialog (Save as PDF) with only the analytics content. */
+function exportPdf(tab: AnalyticsTabId) {
+  const previousTitle = document.title;
+  const stamp = new Date().toISOString().slice(0, 10);
+  document.title = `Callkaro Analytics - ${tab} - ${stamp}`;
+  const restore = () => {
+    document.title = previousTitle;
+    window.removeEventListener('afterprint', restore);
+  };
+  window.addEventListener('afterprint', restore);
+  window.print();
+}
+
 export function AnalyticsPage({tab}: AnalyticsPageProps) {
   const [range, setRange] = useState('30');
   const rangeDays = Number(range) || 30;
@@ -86,13 +100,13 @@ export function AnalyticsPage({tab}: AnalyticsPageProps) {
 
   return (
     <DashboardShell>
-      <div className={styles.page}>
+      <div className={styles.page} id="analytics-print-area">
         <header className={styles.header}>
           <div>
             <h1 className={styles.title}>{meta.title}</h1>
             <p className={styles.subtitle}>{meta.subtitle}</p>
           </div>
-          <div className={styles.headerActions}>
+          <div className={`${styles.headerActions} analyticsNoPrint`}>
             <label className={styles.range}>
               <select value={range} onChange={e => setRange(e.target.value)}>
                 <option value="7">Last 7 Days</option>
@@ -101,14 +115,20 @@ export function AnalyticsPage({tab}: AnalyticsPageProps) {
                 <option value="365">Last Year</option>
               </select>
             </label>
-            <button type="button" className={styles.exportBtn} disabled>
+            <button
+              type="button"
+              className={styles.exportBtn}
+              onClick={() => exportPdf(tab)}
+            >
               <Download size={15} />
               Export PDF
             </button>
           </div>
         </header>
 
-        <AnalyticsSubnav />
+        <div className="analyticsNoPrint">
+          <AnalyticsSubnav />
+        </div>
         <TabContent tab={tab} rangeDays={rangeDays} />
       </div>
     </DashboardShell>

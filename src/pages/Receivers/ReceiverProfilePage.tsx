@@ -15,6 +15,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import {DashboardShell} from '../../components/layout/DashboardShell/DashboardShell';
+import {Trash2} from 'lucide-react';
 import {CallerAvatar} from '../../components/callers/CallerAvatar/CallerAvatar';
 import {CallerConfirmModal} from '../../components/callers/CallerActionModal/CallerActionModal';
 import {
@@ -86,7 +87,7 @@ function formatOnlineHours(value: number) {
   return `${Number(value || 0).toFixed(2)}h`;
 }
 
-type DialogKind = 'suspend' | 'activate' | 'edit' | 'assign' | null;
+type DialogKind = 'suspend' | 'activate' | 'edit' | 'assign' | 'delete' | null;
 
 export function ReceiverProfilePage() {
   const {receiverId = ''} = useParams();
@@ -137,7 +138,7 @@ export function ReceiverProfilePage() {
   async function onConfirmModeration(reason: string) {
     if (
       !profile ||
-      (dialog !== 'suspend' && dialog !== 'activate')
+      (dialog !== 'suspend' && dialog !== 'activate' && dialog !== 'delete')
     ) {
       return;
     }
@@ -147,7 +148,11 @@ export function ReceiverProfilePage() {
       const result = await updateReceiverStatus(profile.id, dialog, reason);
       setProfile(result.receiver);
       setActionMessage(
-        dialog === 'suspend' ? 'Receiver suspended.' : 'Receiver activated.',
+        dialog === 'suspend'
+          ? 'Receiver suspended.'
+          : dialog === 'delete'
+            ? 'Receiver deleted. Record kept.'
+            : 'Receiver activated.',
       );
       setDialog(null);
     } catch (err) {
@@ -350,6 +355,19 @@ export function ReceiverProfilePage() {
                       Suspend Receiver
                     </button>
                   )}
+                  {profile?.stage === 'deleted' ? null : (
+                    <button
+                      type="button"
+                      className={styles.actionWarn}
+                      onClick={() => {
+                        setDialogError('');
+                        setDialog('delete');
+                      }}
+                    >
+                      <Trash2 size={15} />
+                      Delete Receiver
+                    </button>
+                  )}
                   <button
                     type="button"
                     className={styles.action}
@@ -535,6 +553,17 @@ export function ReceiverProfilePage() {
         ) : null}
       </div>
 
+      <CallerConfirmModal
+        open={dialog === 'delete'}
+        title="Delete Receiver"
+        description={`Delete ${profile?.name || 'this receiver'}? The record is kept and marked Deleted. They can no longer sign in.`}
+        confirmLabel="Delete Receiver"
+        tone="danger"
+        busy={dialogBusy}
+        error={dialogError}
+        onClose={closeDialog}
+        onConfirm={onConfirmModeration}
+      />
       <CallerConfirmModal
         open={dialog === 'suspend'}
         title="Suspend Receiver"

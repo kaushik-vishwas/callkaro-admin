@@ -5,6 +5,25 @@ import {ApiError} from '../../../api/client';
 import type {AdminReceiverProfile} from '../../../api/receivers';
 import styles from './ReceiverActionModal.module.css';
 
+const LANGUAGE_OPTIONS = [
+  'Hindi',
+  'English',
+  'Bengali',
+  'Gujarati',
+  'Marathi',
+  'Tamil',
+  'Telugu',
+  'Kannada',
+  'Malayalam',
+  'Punjabi',
+  'Odia',
+  'Urdu',
+  'Assamese',
+  'Bhojpuri',
+  'Rajasthani',
+  'Haryanvi',
+];
+
 type EditProps = {
   open: boolean;
   profile: AdminReceiverProfile;
@@ -36,7 +55,7 @@ export function ReceiverEditModal({
   const [gender, setGender] = useState('female');
   const [level, setLevel] = useState('1');
   const [bio, setBio] = useState('');
-  const [languages, setLanguages] = useState('');
+  const [languages, setLanguages] = useState<string[]>([]);
 
   useEffect(() => {
     if (!open) return;
@@ -46,7 +65,7 @@ export function ReceiverEditModal({
     setGender((profile.gender || 'female').toLowerCase());
     setLevel(String(profile.level || profile.kyc?.level || 1));
     setBio(profile.bio || profile.kyc?.bio || '');
-    setLanguages((profile.languages || []).join(', '));
+    setLanguages(profile.languages || []);
   }, [open, profile]);
 
   if (!open) return null;
@@ -60,7 +79,7 @@ export function ReceiverEditModal({
       gender,
       level: Number(level),
       bio: bio.trim(),
-      languages,
+      languages: languages.join(', '),
     });
   }
 
@@ -142,12 +161,41 @@ export function ReceiverEditModal({
             </label>
           </div>
           <label>
-            Languages (comma separated)
-            <input
-              value={languages}
-              onChange={event => setLanguages(event.target.value)}
-              placeholder="Hindi, English"
-            />
+            Languages
+            <div className={styles.chips}>
+              {languages.map(lang => (
+                <span key={lang} className={styles.chip}>
+                  {lang}
+                  <button
+                    type="button"
+                    aria-label={`Remove ${lang}`}
+                    onClick={() =>
+                      setLanguages(prev => prev.filter(item => item !== lang))
+                    }
+                  >
+                    ×
+                  </button>
+                </span>
+              ))}
+            </div>
+            <select
+              value=""
+              onChange={event => {
+                const value = event.target.value;
+                if (value) {
+                  setLanguages(prev => (prev.includes(value) ? prev : [...prev, value]));
+                }
+              }}
+            >
+              <option value="">
+                {languages.length ? 'Add another language' : 'Select language'}
+              </option>
+              {LANGUAGE_OPTIONS.filter(opt => !languages.includes(opt)).map(opt => (
+                <option key={opt} value={opt}>
+                  {opt}
+                </option>
+              ))}
+            </select>
           </label>
           <label>
             Bio
