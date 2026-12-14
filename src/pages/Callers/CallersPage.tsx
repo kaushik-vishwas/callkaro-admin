@@ -315,7 +315,7 @@ export function CallersPage() {
                   </tr>
                 ) : null}
                 {rows.map(caller => (
-                  <tr key={caller.id}>
+                  <tr key={caller.id} className={caller.status === 'deleted' ? styles.deletedRow : undefined}>
                     <td>
                       <Link
                         to={`/callers/${caller.id}`}

@@ -527,3 +527,9 @@
     text-align: left;
   }
 }
+
+/* Deleted accounts: dimmed and blurred so they stand out from live rows. */
+.deletedRow {
+  opacity: 0.45;
+  filter: blur(0.6px);
+}

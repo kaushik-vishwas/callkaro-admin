@@ -413,7 +413,7 @@ export function ReceiversPage({view = 'all'}: {view?: 'all' | 'top'}) {
                   </tr>
                 ) : null}
                 {rows.map(receiver => (
-                  <tr key={receiver.id}>
+                  <tr key={receiver.id} className={receiver.stage === 'deleted' ? styles.deletedRow : undefined}>
                     <td>
                       <Link
                         to={`/receivers/${receiver.id}`}
