@@ -173,11 +173,11 @@ export function GrossProfitTab({rangeDays}: Props) {
     <>
       <div className={styles.grossTop}>
         <article className={styles.grossBig}>
-          <p className={styles.grossBigLabel}>Total Gross Revenue</p>
+          <p className={styles.grossBigLabel}>Total talk value</p>
           <p className={styles.grossBigValue}>{formatInr(totalGrossRevenue)}</p>
         </article>
         <article className={styles.grossBig}>
-          <p className={styles.grossBigLabel}>Net Platform Share</p>
+          <p className={styles.grossBigLabel}>Final admin earnings</p>
           <p className={styles.grossBigValue}>{formatInr(netPlatformShare)}</p>
         </article>
       </div>

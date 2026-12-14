@@ -32,18 +32,17 @@ function buildSections(s: AdminEarningsSummary): Section[] {
       title: 'Admin earnings',
       lines: [
         {label: 'Actual admin earnings (paid)', inr: s.actualAdmin},
-        {label: 'Commission incl. free minutes', inr: s.commissionAll},
-        {label: 'Admin share from free minutes', inr: s.freeAdmin},
-        {label: 'Platform retained', inr: s.retained},
-        {label: 'Withdrawal platform fees', inr: s.withdrawalFees},
+        {label: 'Talk-time loss (paid minutes)', inr: s.retained},
       ],
     },
     {
-      title: 'Free minutes (platform-funded)',
+      title: 'Not counted in final',
       lines: [
-        {label: 'Receiver payout', inr: s.freeReceiver},
-        {label: 'Agent payout', inr: s.freeAgent},
-        {label: 'Value at caller rate', inr: s.freeMinutesValue},
+        {label: 'Admin share from free minutes', inr: s.freeAdmin},
+        {label: 'Withdrawal platform fees', inr: s.withdrawalFees},
+        {label: 'Receiver payout on free minutes', inr: s.freeReceiver},
+        {label: 'Agent payout on free minutes', inr: s.freeAgent},
+        {label: 'Value at caller rate (free minutes)', inr: s.freeMinutesValue},
       ],
     },
     {
@@ -127,9 +126,14 @@ export function AdminEarningsPage() {
             ))}
 
             <section className={styles.final}>
-              <p className={styles.finalLabel}>Admin earnings</p>
+              <p className={styles.finalLabel}>Final admin earnings (actual + talk-time loss)</p>
               <p className={styles.finalCoins}>{fmtCoins(Math.round(summary.netAdmin * rate))} coins</p>
               <p className={styles.finalInr}>{fmtInr(summary.netAdmin)}</p>
+              <p className={styles.finalLabel}>After deducting free-minute payouts (receiver + agent)</p>
+              <p className={styles.finalCoins}>
+                {fmtCoins(Math.round(summary.netAdminAfterDeductions * rate))} coins
+              </p>
+              <p className={styles.finalInr}>{fmtInr(summary.netAdminAfterDeductions)}</p>
             </section>
           </>
         ) : null}

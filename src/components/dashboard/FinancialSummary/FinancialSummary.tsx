@@ -5,6 +5,7 @@ import {
   Info,
   Landmark,
   Store,
+  Timer,
   UserRound,
   Wallet,
   type LucideIcon,
@@ -36,10 +37,6 @@ function inr(value: number): string {
 
 function coins(value: number): string {
   return (Number(value) || 0).toLocaleString('en-IN');
-}
-
-function pct(value: number): string {
-  return `${(Number(value) || 0).toFixed(1).replace(/\.0$/, '')}%`;
 }
 
 /** Width for a bar segment, clamped so tiny values still render. */
@@ -236,30 +233,25 @@ export function FinancialSummary() {
             {/* B. Revenue distribution */}
             <Card icon={Coins} title="Revenue distribution" tone="amber">
               <div className={styles.grossRow}>
-                <Stat label="Gross revenue" value={inr(platform?.grossInr || 0)} />
                 <Stat
-                  label="Platform retained"
-                  value={inr(platform?.retainedInr || 0)}
-                />
-                <Stat
-                  label="Receiver pool"
-                  value={inr(platform?.receiverPoolInr || 0)}
-                  hint="Gross minus platform retained"
+                  label="Total talk value"
+                  value={inr(platform?.finalSplit.total || 0)}
+                  hint="Where every rupee of this period's talk value ends up"
                 />
               </div>
 
               <div className={styles.stackBar} aria-hidden>
                 <span
                   className={styles.segAdmin}
-                  style={{width: barWidth(platform?.pool.admin.inr || 0, platform?.receiverPoolInr || 0)}}
+                  style={{width: barWidth(platform?.finalSplit.admin || 0, platform?.finalSplit.total || 0)}}
                 />
                 <span
                   className={styles.segAgent}
-                  style={{width: barWidth(platform?.pool.agent.inr || 0, platform?.receiverPoolInr || 0)}}
+                  style={{width: barWidth(platform?.finalSplit.agent || 0, platform?.finalSplit.total || 0)}}
                 />
                 <span
                   className={styles.segReceiver}
-                  style={{width: barWidth(platform?.pool.receiver.inr || 0, platform?.receiverPoolInr || 0)}}
+                  style={{width: barWidth(platform?.finalSplit.receiver || 0, platform?.finalSplit.total || 0)}}
                 />
               </div>
 
@@ -267,31 +259,48 @@ export function FinancialSummary() {
                 <ShareRow
                   icon={Landmark}
                   label="Admin"
-                  configured={platform?.pool.admin.pct ?? 0}
-                  amount={platform?.pool.admin.inr || 0}
+                  sub="Talk-time loss + commission earned"
+                  amount={platform?.finalSplit.admin || 0}
                   swatch={styles.swatchAdmin}
                 />
                 <ShareRow
                   icon={Store}
                   label="Agent"
-                  configured={platform?.pool.agent.pct ?? 0}
-                  amount={platform?.pool.agent.inr || 0}
+                  sub="Earned this period"
+                  amount={platform?.finalSplit.agent || 0}
                   swatch={styles.swatchAgent}
                 />
                 <ShareRow
                   icon={UserRound}
                   label="Receiver"
-                  configured={platform?.pool.receiver.pct ?? 0}
-                  amount={platform?.pool.receiver.inr || 0}
+                  sub="Earned this period"
+                  amount={platform?.finalSplit.receiver || 0}
                   swatch={styles.swatchReceiver}
                 />
               </ul>
 
               <p className={styles.footnote}>
-                <Info size={13} aria-hidden /> Receiver pool split{' '}
-                {platform?.pool.admin.pct ?? 0}/{platform?.pool.agent.pct ?? 0}/
-                {platform?.pool.receiver.pct ?? 0} (admin / agent / receiver).
+                <Info size={13} aria-hidden /> Admin {inr(platform?.finalSplit.admin || 0)} + agent{' '}
+                {inr(platform?.finalSplit.agent || 0)} + receiver{' '}
+                {inr(platform?.finalSplit.receiver || 0)} = {inr(platform?.finalSplit.total || 0)}.
               </p>
+
+            </Card>
+
+            {/* B2. Talk time (admin, separate from earnings) */}
+            <Card icon={Timer} title="Talk time (admin)" tone="blue">
+              <Stat
+                label="Total talk value"
+                value={inr(platform?.grossInr || 0)}
+                hint="Everything callers were charged for calls"
+              />
+              <div className={styles.footnote}>
+                <Stat
+                  label="Talk-time loss (admin)"
+                  value={inr(platform?.talkLossInr || 0)}
+                  hint="Not an earning. The part of the charge not paid to receivers"
+                />
+              </div>
             </Card>
 
             {/* C. Payouts */}
@@ -303,6 +312,7 @@ export function FinancialSummary() {
                 paidCount={receiverPay?.paidCount || 0}
                 pendingCount={receiverPay?.pendingCount || 0}
                 total={payoutTotal}
+                note={`Earned this period: ${inr(receiverPay?.earned || 0)}. Pending = earned minus paid out.`}
               />
               <PayoutRow
                 label="Agent payouts"
@@ -340,13 +350,13 @@ export function FinancialSummary() {
 function ShareRow({
   icon: Icon,
   label,
-  configured,
+  sub,
   amount,
   swatch,
 }: {
   icon: LucideIcon;
   label: string;
-  configured: number;
+  sub: string;
   amount: number;
   swatch: string;
 }) {
@@ -356,7 +366,7 @@ function ShareRow({
       <Icon size={15} className={styles.shareIcon} aria-hidden />
       <span className={styles.shareLabel}>
         {label}
-        <span className={styles.shareCfg}>{pct(configured)} configured</span>
+        <span className={styles.shareCfg}>{sub}</span>
       </span>
       <span className={styles.shareAmount}>
         {inr(amount)}

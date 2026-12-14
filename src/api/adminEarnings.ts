@@ -16,6 +16,7 @@ export type AdminEarningsSummary = {
   rechargePaid: number;
   rechargedCoins: number;
   netAdmin: number;
+  netAdminAfterDeductions: number;
   /** Current coin value (coins per ₹1), as configured by the admin. */
   coinsPerRupee: number;
 };

@@ -135,7 +135,7 @@ export function NetProfitTab({rangeDays}: Props) {
     >
       <div className={styles.netKpis}>
         <article className={styles.netKpi}>
-          <p className={styles.netKpiLabel}>Gross Revenue</p>
+          <p className={styles.netKpiLabel}>Total talk value</p>
           <p className={styles.netKpiValue}>{formatInr(grossRevenue)}</p>
         </article>
         <article className={styles.netKpi}>

@@ -128,8 +128,12 @@ export type FinancialSummary = {
   };
   platform: {
     grossInr: number;
+    talkLossInr: number;
     retainedInr: number;
     receiverPoolInr: number;
+    adminCommissionInr: number;
+    adminTotalInr: number;
+    finalSplit: {total: number; admin: number; agent: number; receiver: number};
     pool: {
       admin: {pct: number; inr: number};
       agent: {pct: number; inr: number};
@@ -145,7 +149,7 @@ export type FinancialSummary = {
   };
   payouts: {
     agent: {paid: number; pending: number; tracked: boolean; note: string};
-    receiver: {paid: number; paidCount: number; pending: number; pendingCount: number};
+    receiver: {earned: number; paid: number; paidCount: number; pending: number; pendingCount: number};
   };
   admin: {previousWithdrawals: number; eligibleWithdrawal: number; tracked: boolean; note: string};
 };
