@@ -1,6 +1,6 @@
 import {useCallback, useEffect, useState} from 'react';
 import {Link} from 'react-router-dom';
-import {ChevronLeft, ChevronRight, Download, Eye, Search} from 'lucide-react';
+import {ChevronLeft, ChevronRight, Eye, Search} from 'lucide-react';
 import {DashboardShell} from '../../components/layout/DashboardShell/DashboardShell';
 import {ComplianceSubnav} from '../../components/compliance/ComplianceSubnav/ComplianceSubnav';
 import {StatCard} from '../../components/franchise/StatCard/StatCard';
@@ -77,40 +77,6 @@ export function IdentityMismatchPage() {
     void load();
   }, [load]);
 
-  function exportCsv() {
-    const header = [
-      'Case ID',
-      'Report Date',
-      'Receiver',
-      'Caller',
-      'Source',
-      'Agent',
-      'Status',
-    ];
-    const lines = rows.map(row =>
-      [
-        row.caseCode,
-        row.reportDateLabel,
-        row.receiverName,
-        row.callerName,
-        row.detectionSource,
-        row.assignedAgentName || 'Unassigned',
-        row.statusLabel,
-      ]
-        .map(value => `"${String(value).replace(/"/g, '""')}"`)
-        .join(','),
-    );
-    const blob = new Blob([[header.join(','), ...lines].join('\n')], {
-      type: 'text/csv;charset=utf-8;',
-    });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'identity-mismatch-cases.csv';
-    link.click();
-    URL.revokeObjectURL(url);
-  }
-
   const start = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
   const end = Math.min(page * PAGE_SIZE, total);
 
@@ -129,10 +95,6 @@ export function IdentityMismatchPage() {
               incidents.
             </p>
           </div>
-          <button type="button" className={styles.exportBtn} onClick={exportCsv}>
-            <Download size={15} />
-            Export Data
-          </button>
         </header>
 
         <section className={[styles.statGrid, styles.statGridWide].join(' ')}>

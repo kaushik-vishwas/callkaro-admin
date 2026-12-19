@@ -1,6 +1,6 @@
 import {useEffect, useMemo, useState} from 'react';
 import {useNavigate} from 'react-router-dom';
-import {Download, Search} from 'lucide-react';
+import {Search} from 'lucide-react';
 import {DashboardShell} from '../../components/layout/DashboardShell/DashboardShell';
 import {CallerAvatar} from '../../components/callers/CallerAvatar/CallerAvatar';
 import {
@@ -74,30 +74,6 @@ export function VerificationPage() {
     return order;
   }, [pending, query, sort, agentFilter]);
 
-  function exportCsv() {
-    const header = ['Receiver ID', 'Name', 'Photos', 'Submitted', 'Agent'];
-    const lines = rows.map(row =>
-      [
-        row.id,
-        row.name,
-        String(row.photoCount),
-        row.submittedAgo,
-        row.agentName || '',
-      ]
-        .map(value => `"${String(value).replace(/"/g, '""')}"`)
-        .join(','),
-    );
-    const blob = new Blob([[header.join(','), ...lines].join('\n')], {
-      type: 'text/csv;charset=utf-8;',
-    });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'pending-verification.csv';
-    link.click();
-    URL.revokeObjectURL(url);
-  }
-
   return (
     <DashboardShell>
       <div className={styles.page}>
@@ -108,10 +84,6 @@ export function VerificationPage() {
               Review and approve receiver profiles.
             </p>
           </div>
-          <button type="button" className={styles.exportBtn} onClick={exportCsv}>
-            <Download size={15} />
-            Export Data
-          </button>
         </header>
 
         <section className={styles.panel}>

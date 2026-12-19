@@ -11,6 +11,8 @@ export type AdminCallerListItem = {
   location: string;
   registeredAt: string;
   coins: number;
+  promoCoins: number;
+  rewardCoins: number;
   totalRecharge: number;
   calls: number;
   vip: boolean;

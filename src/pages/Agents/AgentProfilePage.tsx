@@ -4,7 +4,6 @@ import {
   ArrowLeft,
   Calendar,
   Clock,
-  Download,
   Mail,
   MapPin,
   PauseCircle,
@@ -31,7 +30,6 @@ import {
   type AdminAgentProfile,
 } from '../../api/agents';
 import {ApiError} from '../../api/client';
-import {downloadExcelSheet} from '../../utils/exportExcel';
 import styles from './AgentProfilePage.module.css';
 
 function EarningsTrendChart({
@@ -171,58 +169,6 @@ export function AgentProfilePage() {
     navigate(
       `/withdrawals?agentId=${encodeURIComponent(profile.id)}&q=${encodeURIComponent(profile.name)}`,
     );
-  }
-
-  function onExportData() {
-    if (!profile) return;
-    const rows: Array<Array<string | number>> = [
-      ['Field', 'Value'],
-      ['Agent ID', profile.id],
-      ['Code', profile.code],
-      ['Name', profile.name],
-      ['Email', profile.email],
-      ['Phone', profile.phone || ''],
-      ['Location', profile.location || ''],
-      ['Status', profile.status],
-      ['Joined', profile.joinedAt],
-      ['Last Active', profile.lastActive],
-      ['Rank', profile.rank],
-      ['Receivers', profile.receivers],
-      ['Revenue', profile.revenue],
-      ['Commission', profile.commission],
-      ['Pending', profile.pending],
-      ['Available Balance', profile.availableBalance],
-      ['Team Total Receivers', profile.team.totalReceivers],
-      ['Team Active', profile.team.activeReceivers],
-      ['Team Online', profile.team.onlineNow],
-      ['Team Blocked', profile.team.blocked],
-      ['Team Inactive', profile.team.inactive],
-      ['Lifetime Earnings', profile.commissionDashboard.lifetimeEarnings],
-      ['Total Revenue Generated', profile.commissionDashboard.totalRevenueGenerated],
-      ['Growth %', profile.revenueAnalytics.growthPct],
-      [],
-      ['Receiver Performance'],
-      ['Receiver', 'Calls', 'Coins', 'Revenue', 'Commission', 'Status'],
-      ...profile.receiverPerformance.map(row => [
-        row.name,
-        row.calls,
-        row.coinsEarned,
-        row.revenue,
-        row.commission,
-        row.status,
-      ]),
-      [],
-      ['Earnings Trend'],
-      ['Month', 'Value'],
-      ...profile.earningsTrend.map(row => [row.month, row.value]),
-    ];
-
-    downloadExcelSheet({
-      filename: `agent-${profile.code.replace('#', '') || profile.id}.xls`,
-      sheetName: 'Agent Data',
-      rows,
-    });
-    setActionMessage('Agent data exported.');
   }
 
   const isActive = profile?.status === 'active';
@@ -369,14 +315,6 @@ export function AgentProfilePage() {
                     >
                       <Wallet size={15} />
                       View Withdrawals
-                    </button>
-                    <button
-                      type="button"
-                      className={styles.action}
-                      onClick={onExportData}
-                    >
-                      <Download size={15} />
-                      Export Agent Data
                     </button>
                   </div>
                 </section>

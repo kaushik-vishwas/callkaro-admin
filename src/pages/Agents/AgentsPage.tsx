@@ -3,7 +3,6 @@ import {Link} from 'react-router-dom';
 import {
   ChevronLeft,
   ChevronRight,
-  Download,
   Eye,
   Pencil,
   Plus,
@@ -31,7 +30,6 @@ import {
   updateAgent,
 } from '../../api/agents';
 import {ApiError} from '../../api/client';
-import {downloadExcelSheet} from '../../utils/exportExcel';
 import styles from './AgentsPage.module.css';
 
 type TabFilter = 'all' | AgentStatus | 'high' | 'commission';
@@ -68,7 +66,6 @@ export function AgentsPage() {
   const [actionBusy, setActionBusy] = useState(false);
   const [actionError, setActionError] = useState('');
   const [actionMessage, setActionMessage] = useState('');
-  const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
     const id = window.setTimeout(() => setDebouncedQuery(query.trim()), 300);
@@ -152,81 +149,6 @@ export function AgentsPage() {
     }
   }
 
-  async function onExportData() {
-    setExporting(true);
-    setError('');
-    try {
-      const result = await fetchAgents({
-        q: debouncedQuery || undefined,
-        tab,
-        page: 1,
-        limit: 500,
-        dateFrom: dateFrom || undefined,
-        dateTo: dateTo || undefined,
-      });
-      const agents = result.agents || [];
-      downloadExcelSheet({
-        filename: `agents-export-${new Date().toISOString().slice(0, 10)}.xls`,
-        sheetName: 'Agents',
-        rows: [
-          [
-            'Code',
-            'Name',
-            'Email',
-            'Phone',
-            'Location',
-            'Receivers',
-            'Calls',
-            'Total Talk Time',
-            'Total Earned Coins',
-            'Coins from Calls',
-            'Coins from Gifts',
-            'Coins from Chat',
-            'Profile Limit',
-            'Per-minute Charge',
-            'Receiver Earnings',
-            'Agent Earnings',
-            'Pending Payout',
-            'Rank',
-            'Status',
-            'Joined',
-            'Last Active',
-          ],
-          ...agents.map(agent => [
-            agent.code,
-            agent.name,
-            agent.email,
-            agent.phone || '',
-            agent.location || '',
-            agent.receivers,
-            agent.calls ?? 0,
-            agent.talkTimeLabel ?? '0 sec',
-            agent.coinsEarned ?? 0,
-            agent.callCoinsEarned ?? 0,
-            agent.giftCoinsEarned ?? 0,
-            agent.chatCoinsEarned ?? 0,
-            agent.profileLimit ?? '',
-            agent.perMinuteCharge ?? '',
-            agent.revenue,
-            agent.commission,
-            agent.pending,
-            agent.rank,
-            agent.status,
-            agent.joinedAt,
-            agent.lastActive,
-          ]),
-        ],
-      });
-      setActionMessage(`Exported ${agents.length} agents.`);
-    } catch (err) {
-      setError(
-        err instanceof ApiError ? err.message : 'Failed to export agents.',
-      );
-    } finally {
-      setExporting(false);
-    }
-  }
-
   const statCards = [
     {
       id: 'total',
@@ -278,15 +200,6 @@ export function AgentsPage() {
             >
               <Plus size={16} strokeWidth={2.5} />
               Create Agent
-            </button>
-            <button
-              type="button"
-              className={styles.exportBtn}
-              disabled={exporting}
-              onClick={() => void onExportData()}
-            >
-              <Download size={16} strokeWidth={2.25} />
-              {exporting ? 'Exporting…' : 'Export Data'}
             </button>
           </div>
         </div>

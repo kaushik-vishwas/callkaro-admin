@@ -1,5 +1,5 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
-import {FileDown, RefreshCw} from 'lucide-react';
+import {RefreshCw} from 'lucide-react';
 import {DashboardShell} from '../../components/layout/DashboardShell/DashboardShell';
 import {KpiCard} from '../../components/dashboard/KpiCard/KpiCard';
 import {RevenueChart} from '../../components/dashboard/RevenueChart/RevenueChart';
@@ -121,10 +121,6 @@ export function DashboardPage() {
               disabled={anyLoading}>
               <RefreshCw size={16} strokeWidth={2.25} />
               {anyLoading ? 'Loading…' : 'Refresh'}
-            </button>
-            <button type="button" className={styles.exportBtn} disabled>
-              <FileDown size={16} strokeWidth={2.25} />
-              Export PDF
             </button>
           </div>
         </div>

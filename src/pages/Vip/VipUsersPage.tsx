@@ -1,6 +1,6 @@
 import {useCallback, useEffect, useState} from 'react';
 import {Link} from 'react-router-dom';
-import {ChevronLeft, ChevronRight, Download, Search} from 'lucide-react';
+import {ChevronLeft, ChevronRight} from 'lucide-react';
 import {DashboardShell} from '../../components/layout/DashboardShell/DashboardShell';
 import {StatCard} from '../../components/franchise/StatCard/StatCard';
 import {VipSubnav} from '../../components/vip/VipSubnav/VipSubnav';
@@ -43,8 +43,6 @@ function statusLabel(status: VipUserStatus) {
 }
 
 export function VipUsersPage() {
-  const [query, setQuery] = useState('');
-  const [debouncedQuery, setDebouncedQuery] = useState('');
   const [tab, setTab] = useState<TabFilter>('vip');
   const [page, setPage] = useState(1);
   const [jump, setJump] = useState('1');
@@ -55,17 +53,11 @@ export function VipUsersPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    const id = window.setTimeout(() => setDebouncedQuery(query.trim()), 300);
-    return () => window.clearTimeout(id);
-  }, [query]);
-
   const load = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
       const result = await fetchVipUsers({
-        q: debouncedQuery || undefined,
         tab,
         page,
         limit: PAGE_SIZE,
@@ -81,7 +73,7 @@ export function VipUsersPage() {
     } finally {
       setLoading(false);
     }
-  }, [debouncedQuery, tab, page]);
+  }, [tab, page]);
 
   useEffect(() => {
     void load();
@@ -97,62 +89,18 @@ export function VipUsersPage() {
     setJump(String(clamped));
   }
 
-  function exportCsv() {
-    const header = [
-      'Name',
-      'Caller ID',
-      'Phone',
-      'Reg Date',
-      'Coins',
-      'Total Recharge',
-      'Calls',
-      'VIP Plan',
-      'Status',
-      'Last Active',
-    ];
-    const lines = users.map(row =>
-      [
-        row.name,
-        row.code,
-        row.phone,
-        row.regDate,
-        String(row.coins),
-        String(row.totalRecharge),
-        String(row.calls),
-        row.vipPlan,
-        row.status,
-        row.lastActive,
-      ]
-        .map(value => `"${String(value).replace(/"/g, '""')}"`)
-        .join(','),
-    );
-    const blob = new Blob([[header.join(','), ...lines].join('\n')], {
-      type: 'text/csv;charset=utf-8;',
-    });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'vip-users.csv';
-    link.click();
-    URL.revokeObjectURL(url);
-  }
-
   return (
     <DashboardShell>
       <div className={styles.page}>
         <header className={styles.header}>
           <div>
-            <h1 className={styles.title}>VIP User Directory</h1>
+            <h1 className={styles.title}>VIP Caller Directory</h1>
             <p className={styles.subtitle}>
-              Manage and monitor your enterprise user base.
+              Manage and callers base.
             </p>
           </div>
           <div className={styles.headerRight}>
             <VipSubnav />
-            <button type="button" className={styles.exportBtn} onClick={exportCsv}>
-              <Download size={15} />
-              Export Data
-            </button>
           </div>
         </header>
 
@@ -207,19 +155,6 @@ export function VipUsersPage() {
                 </button>
               ))}
             </div>
-            <label className={styles.search}>
-              <Search size={16} />
-              <input
-                type="search"
-                placeholder="Search users by name, ID or mobile..."
-                value={query}
-                onChange={event => {
-                  setQuery(event.target.value);
-                  setPage(1);
-                  setJump('1');
-                }}
-              />
-            </label>
           </div>
 
           <div className={styles.tableWrap}>

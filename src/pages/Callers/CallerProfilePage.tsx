@@ -2,7 +2,6 @@ import {useCallback, useEffect, useState} from 'react';
 import {Link, Navigate, useNavigate, useParams} from 'react-router-dom';
 import {
   ArrowLeft,
-  Download,
   KeyRound,
   PauseCircle,
   Ticket,
@@ -33,7 +32,6 @@ import {
 } from '../../api/callers';
 import {fetchSupportTickets} from '../../api/supportTickets';
 import {ApiError} from '../../api/client';
-import {downloadExcelSheet} from '../../utils/exportExcel';
 import styles from './CallerProfilePage.module.css';
 
 function CallActivityChart({
@@ -213,59 +211,6 @@ export function CallerProfilePage() {
     }
   }
 
-  function onExportData() {
-    if (!profile) return;
-    const rows: Array<Array<string | number>> = [
-      ['Field', 'Value'],
-      ['Caller ID', profile.id],
-      ['Code', profile.code],
-      ['Name', profile.name],
-      ['Email', profile.email],
-      ['Phone', profile.phone || ''],
-      ['Location', profile.location || ''],
-      ['Status', profile.status],
-      ['VIP', profile.vip ? 'Yes' : 'No'],
-      ['Registered At', profile.registeredAt],
-      ['Last Active', profile.lastActive],
-      ['Coin Balance', profile.coins],
-      ['Total Recharge (INR)', profile.totalRecharge],
-      ['Calls Made', profile.calls],
-      ['Wallet Current Balance', profile.wallet.currentBalance],
-      ['Coins Purchased', profile.wallet.purchased],
-      ['Coins Consumed', profile.wallet.consumed],
-      ['Bonus Coins', profile.wallet.bonus],
-      ['Total Recharge Amount', profile.wallet.totalRechargeAmount],
-      ['Analytics Total Calls', profile.analytics.totalCalls],
-      ['Analytics Completed', profile.analytics.completed],
-      ['Analytics Missed', profile.analytics.missed],
-      ['Analytics Cancelled', profile.analytics.cancelled],
-      ['Avg Call Duration', profile.analytics.avgDuration],
-      ['Total Talk Time', profile.analytics.totalTalkTime],
-      ['Tickets Raised', profile.ticketsRaised],
-      ['Reports Submitted', profile.reportsSubmitted],
-      [],
-      ['Recent Calls'],
-      ['Receiver', 'Duration', 'Coins', 'Status'],
-      ...profile.recentCalls.map(call => [
-        call.receiver,
-        call.duration,
-        call.coins,
-        call.status,
-      ]),
-      [],
-      ['Weekly Activity'],
-      ['Day', 'Calls'],
-      ...profile.weeklyActivity.map(day => [day.day, day.calls]),
-    ];
-
-    downloadExcelSheet({
-      filename: `caller-${profile.code.replace('#', '') || profile.id}.xls`,
-      sheetName: 'Caller Data',
-      rows,
-    });
-    setActionMessage('Caller data exported.');
-  }
-
   const needsActivate =
     profile?.status === 'blocked' || profile?.status === 'suspended';
 
@@ -380,14 +325,6 @@ export function CallerProfilePage() {
                     <Ticket size={15} />
                     View Tickets
                   </button>
-                  <button
-                    type="button"
-                    className={styles.action}
-                    onClick={onExportData}
-                  >
-                    <Download size={15} />
-                    Export Data
-                  </button>
                 </div>
               </section>
             </aside>
@@ -397,6 +334,10 @@ export function CallerProfilePage() {
                 <article className={styles.summaryCard}>
                   <p>Coin Balance</p>
                   <strong>{formatNumber(profile.coins)}</strong>
+                </article>
+                <article className={styles.summaryCard}>
+                  <p>Check-in &amp; Promo Coins</p>
+                  <strong>{formatNumber((profile.promoCoins || 0) + (profile.rewardCoins || 0))}</strong>
                 </article>
                 <article className={styles.summaryCard}>
                   <p>Total Recharge</p>

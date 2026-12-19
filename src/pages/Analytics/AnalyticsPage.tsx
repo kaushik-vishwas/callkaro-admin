@@ -1,6 +1,5 @@
 import type {ReactNode} from 'react';
 import {useState} from 'react';
-import {Download} from 'lucide-react';
 import {DashboardShell} from '../../components/layout/DashboardShell/DashboardShell';
 import {AnalyticsSubnav} from '../../components/analytics/AnalyticsSubnav/AnalyticsSubnav';
 import type {AnalyticsTabId} from '../../data/analytics';
@@ -80,19 +79,6 @@ function TabContent({
   }
 }
 
-/** Opens the browser print dialog (Save as PDF) with only the analytics content. */
-function exportPdf(tab: AnalyticsTabId) {
-  const previousTitle = document.title;
-  const stamp = new Date().toISOString().slice(0, 10);
-  document.title = `Callkaro Analytics - ${tab} - ${stamp}`;
-  const restore = () => {
-    document.title = previousTitle;
-    window.removeEventListener('afterprint', restore);
-  };
-  window.addEventListener('afterprint', restore);
-  window.print();
-}
-
 export function AnalyticsPage({tab}: AnalyticsPageProps) {
   const [range, setRange] = useState('30');
   const rangeDays = Number(range) || 30;
@@ -115,14 +101,6 @@ export function AnalyticsPage({tab}: AnalyticsPageProps) {
                 <option value="365">Last Year</option>
               </select>
             </label>
-            <button
-              type="button"
-              className={styles.exportBtn}
-              onClick={() => exportPdf(tab)}
-            >
-              <Download size={15} />
-              Export PDF
-            </button>
           </div>
         </header>
 

@@ -5,7 +5,6 @@ import {
   ChevronRight,
   Coins,
   CreditCard,
-  Download,
   Eye,
   Search,
   Wallet,
@@ -70,7 +69,6 @@ export function WithdrawalsPage() {
   const [stats, setStats] = useState<WithdrawalStats>(EMPTY_STATS);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
     const next =
@@ -143,64 +141,6 @@ export function WithdrawalsPage() {
     setPage(Math.min(totalPages, Math.max(1, next)));
   }
 
-  async function exportCsv() {
-    setExporting(true);
-    try {
-      const result = await fetchWithdrawals({
-        q: debouncedQuery || undefined,
-        receiverId: receiverId || undefined,
-        agentId: agentId || undefined,
-        status,
-        sort,
-        page: 1,
-        limit: 500,
-        dateFrom: dateFrom || undefined,
-        dateTo: dateTo || undefined,
-      });
-      const header = [
-        'Withdrawal ID',
-        'User ID',
-        'Receiver Name',
-        'Amount',
-        'Fee',
-        'Net',
-        'Request Date',
-        'Status',
-        'UTR',
-      ];
-      const lines = result.withdrawals.map(row =>
-        [
-          row.code,
-          row.userId,
-          row.receiverName,
-          String(row.amount),
-          String(row.feeInr || 0),
-          String(row.netInr || 0),
-          row.requestDateLabel,
-          row.status,
-          row.utr || '',
-        ]
-          .map(value => `"${String(value).replace(/"/g, '""')}"`)
-          .join(','),
-      );
-      const blob = new Blob([[header.join(','), ...lines].join('\n')], {
-        type: 'text/csv;charset=utf-8;',
-      });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = 'withdrawals.csv';
-      link.click();
-      URL.revokeObjectURL(url);
-    } catch (err) {
-      setError(
-        err instanceof ApiError ? err.message : 'Failed to export withdrawals.',
-      );
-    } finally {
-      setExporting(false);
-    }
-  }
-
   return (
     <DashboardShell>
       <div className={styles.page}>
@@ -211,15 +151,6 @@ export function WithdrawalsPage() {
               Monitor and manage all financial activities across the platform.
             </p>
           </div>
-          <button
-            type="button"
-            className={styles.exportBtn}
-            onClick={() => void exportCsv()}
-            disabled={exporting}
-          >
-            <Download size={15} />
-            {exporting ? 'Exporting…' : 'Export Data'}
-          </button>
         </header>
 
         {error ? <p className={styles.emptyCell}>{error}</p> : null}

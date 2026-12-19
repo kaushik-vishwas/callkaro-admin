@@ -6,7 +6,6 @@ import {
   CircleCheck,
   Eye,
   PauseCircle,
-  Search,
   TriangleAlert,
 } from 'lucide-react';
 import {DashboardShell} from '../../components/layout/DashboardShell/DashboardShell';
@@ -41,8 +40,6 @@ const tabs: Array<{id: TabFilter; label: string}> = [
 ];
 
 export function CallersPage() {
-  const [query, setQuery] = useState('');
-  const [debouncedQuery, setDebouncedQuery] = useState('');
   const [tab, setTab] = useState<TabFilter>('all');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
@@ -66,18 +63,12 @@ export function CallersPage() {
     return () => window.clearTimeout(id);
   }, [notice]);
 
-  useEffect(() => {
-    const id = window.setTimeout(() => setDebouncedQuery(query.trim()), 300);
-    return () => window.clearTimeout(id);
-  }, [query]);
-
   const load = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
       const [listResult, statsResult] = await Promise.all([
         fetchCallers({
-          q: debouncedQuery || undefined,
           tab,
           page,
           limit: PAGE_SIZE,
@@ -97,7 +88,7 @@ export function CallersPage() {
     } finally {
       setLoading(false);
     }
-  }, [debouncedQuery, tab, page, dateFrom, dateTo]);
+  }, [tab, page, dateFrom, dateTo]);
 
   useEffect(() => {
     void load();
@@ -184,9 +175,9 @@ export function CallersPage() {
       <div className={styles.page}>
         <div className={styles.header}>
           <div>
-            <h1 className={styles.title}>User Directory</h1>
+            <h1 className={styles.title}>Caller Directory</h1>
             <p className={styles.subtitle}>
-              Manage and monitor your enterprise user base.
+              Manage and callers base.
             </p>
           </div>
           <div className={styles.headerStats}>
@@ -221,18 +212,6 @@ export function CallersPage() {
 
         <section className={styles.panel}>
           <div className={styles.filters}>
-            <label className={styles.search}>
-              <Search size={16} strokeWidth={2} />
-              <input
-                value={query}
-                onChange={event => {
-                  setQuery(event.target.value);
-                  setPage(1);
-                }}
-                placeholder="Search User Directory..."
-                aria-label="Search callers"
-              />
-            </label>
             <label className={styles.dateField}>
               <span>Date from</span>
               <input

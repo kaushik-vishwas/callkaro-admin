@@ -132,7 +132,7 @@ export function IdealTimeChart({
             <i className={styles.swatchOnline} /> Online/App Time
           </span>
           <span>
-            <i className={styles.swatchIdle} /> Idle Time
+            <i className={styles.swatchIdle} /> Waiting Time
           </span>
         </div>
       </div>
@@ -152,10 +152,10 @@ export function IdealTimeChart({
 
       <div className={styles.footer}>
         <p>
-          <strong>Receiver Idle</strong> = Online Time − Call Time
+          <strong>Receiver Waiting</strong> = Online Time − Call Time
         </p>
         <p>
-          <strong>Caller Idle</strong> = App Usage − Call Time
+          <strong>Caller Waiting</strong> = App Usage − Call Time
         </p>
         <p>
           <strong>Utilization %</strong> = Call Time / Online Time

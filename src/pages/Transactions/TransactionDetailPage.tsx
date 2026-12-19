@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react';
 import {Link, Navigate, useParams} from 'react-router-dom';
-import {ArrowLeft, CreditCard, Download, UserRound} from 'lucide-react';
+import {ArrowLeft, CreditCard, UserRound} from 'lucide-react';
 import {DashboardShell} from '../../components/layout/DashboardShell/DashboardShell';
 import {ApiError} from '../../api/client';
 import {
@@ -105,10 +105,6 @@ export function TransactionDetailPage() {
                 </p>
                 <p className={styles.amount}>{formatInr(transaction.amount)}</p>
               </div>
-              <button type="button" className={styles.receiptBtn}>
-                <Download size={15} />
-                Export Receipt
-              </button>
             </header>
 
             <div className={styles.cards}>

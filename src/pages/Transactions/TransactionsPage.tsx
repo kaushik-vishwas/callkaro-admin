@@ -5,7 +5,6 @@ import {
   ChevronRight,
   Coins,
   CreditCard,
-  Download,
   Eye,
   Search,
   Wallet,
@@ -86,56 +85,6 @@ export function TransactionsPage() {
     setPage(Math.min(totalPages, Math.max(1, next)));
   }
 
-  async function exportCsv() {
-    try {
-      const result = await fetchTransactions({
-        q: debouncedQuery || undefined,
-        type: typeFilter === 'all' ? undefined : typeFilter,
-        page: 1,
-        limit: 500,
-        dateFrom: dateFrom || undefined,
-        dateTo: dateTo || undefined,
-      });
-      const header = [
-        'Transaction ID',
-        'User ID',
-        'User Name',
-        'Type',
-        'Amount',
-        'Coins',
-        'Date and Time',
-        'Status',
-      ];
-      const lines = result.transactions.map(row =>
-        [
-          row.code,
-          row.userId,
-          row.userName,
-          row.type,
-          String(row.amount),
-          String(row.coins),
-          row.dateTimeLabel,
-          row.status,
-        ]
-          .map(value => `"${String(value).replace(/"/g, '""')}"`)
-          .join(','),
-      );
-      const blob = new Blob([[header.join(','), ...lines].join('\n')], {
-        type: 'text/csv;charset=utf-8;',
-      });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = 'transactions.csv';
-      link.click();
-      URL.revokeObjectURL(url);
-    } catch (err) {
-      setError(
-        err instanceof ApiError ? err.message : 'Failed to export transactions.',
-      );
-    }
-  }
-
   return (
     <DashboardShell>
       <div className={styles.page}>
@@ -146,10 +95,6 @@ export function TransactionsPage() {
               Monitor and manage all financial activities across the platform.
             </p>
           </div>
-          <button type="button" className={styles.exportBtn} onClick={exportCsv}>
-            <Download size={15} />
-            Export Data
-          </button>
         </header>
 
         <section className={styles.statGrid}>

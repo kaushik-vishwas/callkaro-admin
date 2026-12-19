@@ -1,6 +1,6 @@
 import {useCallback, useEffect, useState} from 'react';
 import {Link} from 'react-router-dom';
-import {ChevronLeft, ChevronRight, Download, Eye, Search} from 'lucide-react';
+import {ChevronLeft, ChevronRight, Eye, Search} from 'lucide-react';
 import {DashboardShell} from '../../components/layout/DashboardShell/DashboardShell';
 import {ComplianceSubnav} from '../../components/compliance/ComplianceSubnav/ComplianceSubnav';
 import {StatCard} from '../../components/franchise/StatCard/StatCard';
@@ -74,40 +74,6 @@ export function DetectedProfilesPage() {
     void load();
   }, [load]);
 
-  function exportCsv() {
-    const header = [
-      'Case ID',
-      'Detection Date',
-      'Detection Type',
-      'Caller',
-      'Receiver',
-      'Source',
-      'Status',
-    ];
-    const lines = rows.map(row =>
-      [
-        row.caseCode,
-        row.reportDateLabel,
-        row.detectionType,
-        row.callerName,
-        row.receiverName,
-        row.sourceLabel,
-        row.statusLabel,
-      ]
-        .map(value => `"${String(value).replace(/"/g, '""')}"`)
-        .join(','),
-    );
-    const blob = new Blob([[header.join(','), ...lines].join('\n')], {
-      type: 'text/csv;charset=utf-8;',
-    });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'detected-profiles.csv';
-    link.click();
-    URL.revokeObjectURL(url);
-  }
-
   const start = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
 
   return (
@@ -125,10 +91,6 @@ export function DetectedProfilesPage() {
               in-call).
             </p>
           </div>
-          <button type="button" className={styles.exportBtn} onClick={exportCsv}>
-            <Download size={15} />
-            Export Data
-          </button>
         </header>
 
         <section className={styles.statGrid}>
