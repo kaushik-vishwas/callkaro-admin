@@ -6,6 +6,7 @@ export const DASHBOARD_RANGES: {days: DashboardRange; label: string}[] = [
   {days: 7, label: 'Last 7 Days'},
   {days: 30, label: 'Last 30 Days'},
   {days: 90, label: 'Last 90 Days'},
+  {days: 3650, label: 'Overall'},
 ];
 
 type Props = {

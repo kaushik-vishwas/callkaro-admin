@@ -104,7 +104,7 @@ export function DashboardPage() {
   const anyLoading = loadingSections.size > 0;
 
   return (
-    <DashboardShell showSearch={false}>
+    <DashboardShell>
       <div className={styles.page}>
         <div className={styles.pageHeader}>
           <div>
@@ -186,7 +186,7 @@ export function DashboardPage() {
               loading={loadingSections.has('idle')}
               actions={
                 <RangeFilter
-                  label="Idle time date range"
+                  label="Waiting time date range"
                   value={ranges.idle}
                   loading={loadingSections.has('idle')}
                   onChange={days => changeRange('idle', days)}

@@ -36,7 +36,8 @@ export type RevenuePoint = {
   value: number;
 };
 
-export type DashboardRange = 1 | 7 | 30 | 90;
+/** Days. 3650 is "Overall" (about ten years, i.e. all data). */
+export type DashboardRange = 1 | 7 | 30 | 90 | 3650;
 
 export type DashboardSection = 'kpis' | 'revenue' | 'idle' | 'activity';
 
@@ -115,7 +116,7 @@ export async function fetchDashboard({
   );
 }
 
-export type FinancialPeriod = 'daily' | 'monthly' | 'last90' | 'all';
+export type FinancialPeriod = 'daily' | 'last7' | 'last30' | 'last90' | 'all';
 
 export type FinancialSummary = {
   period: FinancialPeriod;

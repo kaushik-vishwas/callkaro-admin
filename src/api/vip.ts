@@ -1,6 +1,7 @@
 import {apiRequest} from './client';
 
-export type VipPeriod = 'weekly' | 'monthly' | 'yearly';
+/** Analytics filter: Today, Last 7 Days, Last 30 Days, Last 90 Days, Overall. */
+export type VipPeriod = 'daily' | 'weekly' | 'last30' | 'last90' | 'overall' | 'monthly' | 'yearly';
 export type VipPlanStatus = 'active' | 'inactive';
 export type VipUserStatus = 'active' | 'blocked' | 'suspended';
 
@@ -59,10 +60,20 @@ export type VipTopUser = {
   status: VipUserStatus | string;
 };
 
+export type VipSubscriberStats = {
+  /** Callers currently on each plan and still in their VIP window. */
+  weeklyActive: number;
+  monthlyActive: number;
+  /** Paid weekly / monthly subscriptions in the selected range. */
+  weeklyNew: number;
+  monthlyNew: number;
+};
+
 export type VipAnalytics = {
   revenue: number;
   revenueLabel: string;
   activeVipUsers: number;
+  subscribers: VipSubscriberStats;
   chart: Array<{label: string; value: number}>;
   topUsers: VipTopUser[];
 };
@@ -142,9 +153,9 @@ export async function fetchVipPlans() {
   return apiRequest<{plans: VipPlan[]; stats: VipPlanStats}>('/admin/vip/plans');
 }
 
-export async function fetchVipAnalytics(period: VipPeriod = 'monthly') {
+export async function fetchVipAnalytics(period: VipPeriod = 'monthly', rangeDays = 30) {
   return apiRequest<{analytics: VipAnalytics}>(
-    `/admin/vip/analytics?period=${encodeURIComponent(period)}`,
+    `/admin/vip/analytics?period=${encodeURIComponent(period)}&rangeDays=${rangeDays}`,
   );
 }
 

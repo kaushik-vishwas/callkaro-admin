@@ -3,7 +3,7 @@ import {DashboardShell} from '../../components/layout/DashboardShell/DashboardSh
 import {fetchAdminEarnings, type AdminEarningsSummary} from '../../api/adminEarnings';
 import styles from './AdminEarningsPage.module.css';
 
-const RANGES = [1, 7, 30, 90];
+const RANGES = [1, 7, 30, 90, 3650];
 
 type Line = {
   label: string;
@@ -98,7 +98,7 @@ export function AdminEarningsPage() {
             onChange={e => setDays(Number(e.target.value))}>
             {RANGES.map(r => (
               <option key={r} value={r}>
-                {r === 1 ? 'Today' : `Last ${r} days`}
+                {r === 1 ? 'Today' : r === 3650 ? 'Overall' : `Last ${r} Days`}
               </option>
             ))}
           </select>

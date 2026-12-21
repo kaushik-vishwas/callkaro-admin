@@ -19,14 +19,16 @@ import styles from './FinancialSummary.module.css';
 
 const PERIODS: {id: FinancialPeriod; label: string}[] = [
   {id: 'daily', label: 'Today'},
-  {id: 'monthly', label: 'This month'},
-  {id: 'last90', label: 'Last 90 days'},
-  {id: 'all', label: 'All time'},
+  {id: 'last7', label: 'Last 7 Days'},
+  {id: 'last30', label: 'Last 30 Days'},
+  {id: 'last90', label: 'Last 90 Days'},
+  {id: 'all', label: 'Overall'},
 ];
 
 const PERIOD_SUBTITLE: Record<FinancialPeriod, string> = {
   daily: "Today's transactions",
-  monthly: "This month's transactions",
+  last7: 'Transactions in the last 7 days',
+  last30: 'Transactions in the last 30 days',
   last90: 'Transactions in the last 90 days',
   all: 'Transactions since launch',
 };
@@ -156,7 +158,7 @@ export function FinancialSummary() {
           className={styles.segmented}
           role="group"
           aria-label="Reporting period"
-          style={{'--active-index': activeIndex} as CSSProperties}>
+          style={{'--active-index': activeIndex, '--seg-count': PERIODS.length} as CSSProperties}>
           <span className={styles.segmentThumb} aria-hidden />
           {PERIODS.map(p => (
             <button

@@ -95,10 +95,11 @@ export function AnalyticsPage({tab}: AnalyticsPageProps) {
           <div className={`${styles.headerActions} analyticsNoPrint`}>
             <label className={styles.range}>
               <select value={range} onChange={e => setRange(e.target.value)}>
+                <option value="1">Today</option>
                 <option value="7">Last 7 Days</option>
                 <option value="30">Last 30 Days</option>
                 <option value="90">Last 90 Days</option>
-                <option value="365">Last Year</option>
+                <option value="3650">Overall</option>
               </select>
             </label>
           </div>

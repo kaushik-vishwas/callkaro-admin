@@ -1,6 +1,5 @@
-import {useEffect, useMemo, useState} from 'react';
+import {useEffect, useState} from 'react';
 import {Link} from 'react-router-dom';
-import {Search} from 'lucide-react';
 import {DashboardShell} from '../../components/layout/DashboardShell/DashboardShell';
 import {StatCard} from '../../components/franchise/StatCard/StatCard';
 import {VipSubnav} from '../../components/vip/VipSubnav/VipSubnav';
@@ -12,7 +11,6 @@ import {
   formatNumber,
   type VipAnalytics,
   type VipPeriod,
-  type VipTopUser,
 } from '../../api/vip';
 import styles from './VipAnalyticsPage.module.css';
 
@@ -75,17 +73,26 @@ function RevenueChart({
   );
 }
 
+const FILTER_OPTIONS: {id: VipPeriod; days: number; label: string}[] = [
+  {id: 'daily', days: 1, label: 'Today'},
+  {id: 'weekly', days: 7, label: 'Last 7 Days'},
+  {id: 'last30', days: 30, label: 'Last 30 Days'},
+  {id: 'last90', days: 90, label: 'Last 90 Days'},
+  {id: 'overall', days: 3650, label: 'Overall'},
+];
+
 const EMPTY_ANALYTICS: VipAnalytics = {
   revenue: 0,
   revenueLabel: '₹ 0',
   activeVipUsers: 0,
+  subscribers: {weeklyActive: 0, monthlyActive: 0, weeklyNew: 0, monthlyNew: 0},
   chart: [],
   topUsers: [],
 };
 
 export function VipAnalyticsPage() {
-  const [period, setPeriod] = useState<VipPeriod>('monthly');
-  const [query, setQuery] = useState('');
+  const [filterId, setFilterId] = useState<VipPeriod>('last30');
+  const selected = FILTER_OPTIONS.find(option => option.id === filterId) ?? FILTER_OPTIONS[2];
   const [analytics, setAnalytics] = useState<VipAnalytics>(EMPTY_ANALYTICS);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -94,7 +101,7 @@ export function VipAnalyticsPage() {
     let cancelled = false;
     setLoading(true);
     setError('');
-    fetchVipAnalytics(period)
+    fetchVipAnalytics(selected.id, selected.days)
       .then(result => {
         if (cancelled) return;
         setAnalytics(result.analytics || EMPTY_ANALYTICS);
@@ -113,18 +120,9 @@ export function VipAnalyticsPage() {
     return () => {
       cancelled = true;
     };
-  }, [period]);
+  }, [selected.id, selected.days]);
 
-  const topUsers = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const rows = analytics.topUsers || [];
-    if (!q) return rows;
-    return rows.filter(
-      (user: VipTopUser) =>
-        user.name.toLowerCase().includes(q) ||
-        user.userId.toLowerCase().includes(q),
-    );
-  }, [query, analytics.topUsers]);
+  const topUsers = analytics.topUsers || [];
 
   const chartData = analytics.chart?.length
     ? analytics.chart
@@ -144,33 +142,15 @@ export function VipAnalyticsPage() {
         </header>
 
         <div className={styles.controls}>
-          <label className={styles.search}>
-            <Search size={16} />
-            <input
-              type="search"
-              placeholder="Search users by name, ID or mobile..."
-              value={query}
-              onChange={event => setQuery(event.target.value)}
-            />
-          </label>
-          <div className={styles.period}>
-            {(
-              [
-                ['weekly', 'Weekly'],
-                ['monthly', 'Monthly'],
-                ['yearly', 'Yearly'],
-              ] as const
-            ).map(([id, label]) => (
+          <div className={styles.period} role="group" aria-label="Date range">
+            {FILTER_OPTIONS.map(option => (
               <button
-                key={id}
+                key={option.id}
                 type="button"
-                className={[
-                  styles.periodBtn,
-                  period === id ? styles.periodActive : '',
-                ].join(' ')}
-                onClick={() => setPeriod(id)}
+                className={[styles.periodBtn, filterId === option.id ? styles.periodActive : ''].join(' ')}
+                onClick={() => setFilterId(option.id)}
               >
-                {label}
+                {option.label}
               </button>
             ))}
           </div>
@@ -191,14 +171,33 @@ export function VipAnalyticsPage() {
           />
         </section>
 
+        <section className={styles.statGrid}>
+          <StatCard
+            label="Weekly VIP Users"
+            value={formatNumber(analytics.subscribers.weeklyActive)}
+            tone="blue"
+          />
+          <StatCard
+            label="Monthly VIP Users"
+            value={formatNumber(analytics.subscribers.monthlyActive)}
+            tone="green"
+          />
+          <StatCard
+            label="New Weekly Subscriptions"
+            value={formatNumber(analytics.subscribers.weeklyNew)}
+            tone="amber"
+          />
+          <StatCard
+            label="New Monthly Subscriptions"
+            value={formatNumber(analytics.subscribers.monthlyNew)}
+            tone="gold"
+          />
+        </section>
+
         <section className={styles.panel}>
           <div className={styles.panelHead}>
             <h2>
-              {period === 'weekly'
-                ? 'Weekly VIP Revenue'
-                : period === 'yearly'
-                  ? 'Yearly VIP Revenue'
-                  : 'Monthly VIP Revenue'}
+              VIP Revenue · {selected.label}
             </h2>
           </div>
           <div className={styles.chartWrap}>

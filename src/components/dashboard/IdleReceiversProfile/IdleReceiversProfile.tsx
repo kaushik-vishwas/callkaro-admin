@@ -74,7 +74,7 @@ export function IdleReceiversProfile() {
     <section className={styles.card}>
       <div className={styles.header}>
         <div>
-          <h2 className={styles.title}>Idle Receivers Profile</h2>
+          <h2 className={styles.title}>Idle Activity</h2>
           <p className={styles.subtitle}>
             Idle time = online time − call time · most idle first
           </p>

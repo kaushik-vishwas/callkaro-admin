@@ -1,6 +1,6 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {useNavigate} from 'react-router-dom';
-import {Bell, Search} from 'lucide-react';
+import {Bell} from 'lucide-react';
 import {useAuth} from '../../../auth/AuthContext';
 import {
   fetchAdminNotifications,
@@ -13,8 +13,6 @@ import styles from './Topbar.module.css';
 
 type TopbarProps = {
   onMenuClick?: () => void;
-  /** Pages can hide the global search (default: shown). */
-  showSearch?: boolean;
 };
 
 /** How often the bell re-checks for new agent approvals. */
@@ -29,7 +27,7 @@ function timeAgo(iso: string): string {
   return `${Math.floor(hours / 24)}d ago`;
 }
 
-export function Topbar({onMenuClick, showSearch = true}: TopbarProps) {
+export function Topbar({onMenuClick}: TopbarProps) {
   const {admin, logout} = useAuth();
   const navigate = useNavigate();
   const initial = (admin?.name || 'A').charAt(0).toUpperCase();
@@ -118,17 +116,6 @@ export function Topbar({onMenuClick, showSearch = true}: TopbarProps) {
       >
         ☰
       </button>
-
-      {showSearch ? (
-      <label className={styles.search}>
-        <Search size={16} strokeWidth={2} className={styles.searchIcon} />
-        <input
-          type="search"
-          placeholder="Search analytics, users, or tickets..."
-          aria-label="Search"
-        />
-      </label>
-      ) : null}
 
       <div className={styles.actions}>
         <div className={styles.notifWrap} ref={wrapRef}>

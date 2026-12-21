@@ -33,10 +33,11 @@
 /* ---------- Period toggle (sliding pill) ---------- */
 
 .segmented {
-  --seg-count: 4;
+  --seg-count: 5;
+  max-width: 100%;
   position: relative;
   display: grid;
-  grid-template-columns: repeat(var(--seg-count), minmax(96px, 1fr));
+  grid-template-columns: repeat(var(--seg-count), minmax(max-content, 1fr));
   padding: 4px;
   background: var(--color-field);
   border: 1px solid var(--color-border);
@@ -69,6 +70,10 @@
   cursor: pointer;
   white-space: nowrap;
   transition: color 0.15s ease;
+}
+
+.segment {
+  white-space: nowrap;
 }
 
 .segment:hover {

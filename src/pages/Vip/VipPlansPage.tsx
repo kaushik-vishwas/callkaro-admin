@@ -1,5 +1,5 @@
-import {useEffect, useMemo, useState} from 'react';
-import {CalendarDays, Pencil, Plus, Search, Zap} from 'lucide-react';
+import {useEffect, useState} from 'react';
+import {CalendarDays, Pencil, Plus, Zap} from 'lucide-react';
 import {EditVipPlanModal} from './EditVipPlanModal';
 import {DashboardShell} from '../../components/layout/DashboardShell/DashboardShell';
 import {StatCard} from '../../components/franchise/StatCard/StatCard';
@@ -23,7 +23,6 @@ const EMPTY_STATS: VipPlanStats = {
 };
 
 export function VipPlansPage() {
-  const [query, setQuery] = useState('');
   const [showNew, setShowNew] = useState(false);
   const [editing, setEditing] = useState<VipPlan | null>(null);
   const [notice, setNotice] = useState('');
@@ -63,11 +62,7 @@ export function VipPlansPage() {
     };
   }, [reloadKey]);
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return plans;
-    return plans.filter(plan => plan.name.toLowerCase().includes(q));
-  }, [query, plans]);
+  const filtered = plans;
 
   return (
     <DashboardShell>
@@ -84,15 +79,6 @@ export function VipPlansPage() {
         </header>
 
         <div className={styles.controls}>
-          <label className={styles.search}>
-            <Search size={16} />
-            <input
-              type="search"
-              placeholder="Search plans..."
-              value={query}
-              onChange={event => setQuery(event.target.value)}
-            />
-          </label>
           <button
             type="button"
             className={styles.newBtn}
@@ -153,7 +139,7 @@ export function VipPlansPage() {
                 ) : filtered.length === 0 ? (
                   <tr>
                     <td colSpan={5} className={styles.empty}>
-                      No plans match your search.
+                      No plans found.
                     </td>
                   </tr>
                 ) : (
