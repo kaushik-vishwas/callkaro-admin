@@ -6,6 +6,7 @@ export type ReceiverStatusKey =
   | 'draft'
   | 'pending_onboarding'
   | 'pending_review'
+  | 'agent_approved'
   | 'active'
   | 'inactive'
   | 'rejected';

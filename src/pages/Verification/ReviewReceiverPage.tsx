@@ -122,6 +122,7 @@ export function ReviewReceiverPage() {
                 <CircleMinus size={15} />
                 Reject
               </button>
+              {profile.statusKey === 'agent_approved' ? (
               <button
                 type="button"
                 className={styles.btnPrimary}
@@ -136,6 +137,9 @@ export function ReviewReceiverPage() {
                 <CircleCheck size={15} />
                 Approve Receiver
               </button>
+              ) : (
+              <p className={styles.subtitle}>Waiting for agent approval first.</p>
+              )}
             </div>
           ) : null}
         </div>
