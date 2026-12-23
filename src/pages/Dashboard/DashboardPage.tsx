@@ -140,6 +140,10 @@ export function DashboardPage() {
           <p className={styles.loading}>Loading live metrics…</p>
         ) : data ? (
           <>
+            <IdleReceiversProfile kind="receiver" />
+
+            <IdleReceiversProfile kind="caller" />
+
             <section className={styles.kpiSection}>
               <div className={styles.sectionHeader}>
                 <h2 className={styles.sectionTitle}>Overview</h2>
@@ -194,7 +198,6 @@ export function DashboardPage() {
               }
             />
 
-            <IdleReceiversProfile />
           </>
         ) : null}
       </div>

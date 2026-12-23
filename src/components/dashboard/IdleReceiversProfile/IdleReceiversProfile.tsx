@@ -2,12 +2,19 @@ import {useEffect, useRef, useState} from 'react';
 import {Link} from 'react-router-dom';
 import {ChevronLeft, ChevronRight} from 'lucide-react';
 import {
-  fetchIdleReceivers,
+  fetchIdleActivity,
   type DashboardRange,
-  type IdleReceiversPage,
+  type IdleActivityPage,
 } from '../../../api/dashboard';
 import {RangeFilter} from '../RangeFilter/RangeFilter';
 import styles from './IdleReceiversProfile.module.css';
+
+type Kind = 'receiver' | 'caller';
+
+const COPY: Record<Kind, {title: string; noun: string; path: string}> = {
+  receiver: {title: 'Receiver Idle Activity', noun: 'receivers', path: '/receivers'},
+  caller: {title: 'Caller Idle Activity', noun: 'callers', path: '/callers'},
+};
 
 function formatMinutes(total: number) {
   const h = Math.floor(total / 60);
@@ -29,10 +36,17 @@ function pageList(current: number, total: number): (number | '…')[] {
   return out;
 }
 
-export function IdleReceiversProfile() {
+type Props = {
+  /** Which population to rank: receivers (default) or callers. */
+  kind?: Kind;
+};
+
+export function IdleReceiversProfile({kind = 'receiver'}: Props) {
+  const copy = COPY[kind];
+  const isCaller = kind === 'caller';
   const [range, setRange] = useState<DashboardRange>(7);
   const [page, setPage] = useState(1);
-  const [data, setData] = useState<IdleReceiversPage | null>(null);
+  const [data, setData] = useState<IdleActivityPage | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
@@ -42,7 +56,7 @@ export function IdleReceiversProfile() {
     const id = ++reqId.current;
     setLoading(true);
     setError(null);
-    fetchIdleReceivers(range, page)
+    fetchIdleActivity(kind, range, page)
       .then(res => {
         if (id !== reqId.current) return;
         setData(res);
@@ -56,14 +70,14 @@ export function IdleReceiversProfile() {
       .finally(() => {
         if (id === reqId.current) setLoading(false);
       });
-  }, [range, page, reloadKey]);
+  }, [kind, range, page, reloadKey]);
 
   const changeRange = (days: DashboardRange) => {
     setRange(days);
     setPage(1);
   };
 
-  const rows = data?.receivers || [];
+  const rows = data?.rows || [];
   const total = data?.total || 0;
   const pageSize = data?.pageSize || 10;
   const totalPages = data?.totalPages || 1;
@@ -74,13 +88,14 @@ export function IdleReceiversProfile() {
     <section className={styles.card}>
       <div className={styles.header}>
         <div>
-          <h2 className={styles.title}>Idle Activity</h2>
+          <h2 className={styles.title}>{copy.title}</h2>
           <p className={styles.subtitle}>
-            Idle time = online time − call time · most idle first
+            Idle time = {isCaller ? 'app online' : 'online'} time − call time · most
+            idle first
           </p>
         </div>
         <RangeFilter
-          label="Idle receivers profile date range"
+          label={`${isCaller ? 'Caller' : 'Receiver'} idle activity date range`}
           value={range}
           loading={loading}
           onChange={changeRange}
@@ -96,11 +111,11 @@ export function IdleReceiversProfile() {
         </div>
       ) : !data && loading ? (
         <div className={styles.empty}>
-          <p>Loading idle receivers…</p>
+          <p>Loading {copy.noun}…</p>
         </div>
       ) : rows.length === 0 ? (
         <div className={styles.empty}>
-          <p>No idle receivers in this period.</p>
+          <p>No idle {copy.noun} in this period.</p>
         </div>
       ) : (
         <>
@@ -109,8 +124,8 @@ export function IdleReceiversProfile() {
               <thead>
                 <tr>
                   <th className={styles.rankCol}>#</th>
-                  <th>Receiver</th>
-                  <th>Level</th>
+                  <th>{isCaller ? 'Caller' : 'Receiver'}</th>
+                  {isCaller ? null : <th>Level</th>}
                   <th className={styles.num}>Online</th>
                   <th className={styles.num}>On Call</th>
                   <th className={styles.num}>Idle</th>
@@ -122,7 +137,7 @@ export function IdleReceiversProfile() {
                   <tr key={r.id}>
                     <td className={styles.rankCol}>{r.rank}</td>
                     <td>
-                      <Link to={`/receivers/${r.id}`} className={styles.person}>
+                      <Link to={`${copy.path}/${r.id}`} className={styles.person}>
                         <span className={styles.avatar}>
                           {r.avatarUrl ? (
                             <img src={r.avatarUrl} alt="" loading="lazy" />
@@ -142,7 +157,9 @@ export function IdleReceiversProfile() {
                         </span>
                       </Link>
                     </td>
-                    <td>{r.level ? `L${r.level}` : '—'}</td>
+                    {isCaller ? null : (
+                      <td>{r.level ? `L${r.level}` : '—'}</td>
+                    )}
                     <td className={styles.num}>{formatMinutes(r.onlineMinutes)}</td>
                     <td className={styles.num}>{formatMinutes(r.callMinutes)}</td>
                     <td className={`${styles.num} ${styles.idle}`}>
@@ -167,7 +184,7 @@ export function IdleReceiversProfile() {
               Showing {from}–{to} of {total.toLocaleString('en-IN')}
             </p>
             {totalPages > 1 ? (
-              <nav className={styles.pages} aria-label="Idle receivers pages">
+              <nav className={styles.pages} aria-label={`Idle ${copy.noun} pages`}>
                 <button
                   type="button"
                   className={styles.pageBtn}

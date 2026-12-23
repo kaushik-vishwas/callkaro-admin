@@ -88,6 +88,38 @@ export type IdleReceiversPage = {
   receivers: IdleReceiver[];
 };
 
+/** One row of the idle activity table, for either receivers or callers. */
+export type IdleActivityRow = {
+  rank: number;
+  id: string;
+  name: string;
+  /** Receivers only. */
+  age: number | null;
+  /** Receivers only. */
+  level: number | null;
+  avatarUrl: string;
+  isOnline: boolean;
+  onlineMinutes: number;
+  callMinutes: number;
+  idleMinutes: number;
+  utilizationPct: number;
+};
+
+export type IdleActivityPage = {
+  rangeDays: number;
+  page: number;
+  pageSize: number;
+  total: number;
+  totalPages: number;
+  rows: IdleActivityRow[];
+};
+
+export type IdleCaller = Omit<IdleActivityRow, 'age' | 'level'>;
+
+export type IdleCallersPage = Omit<IdleReceiversPage, 'receivers'> & {
+  callers: IdleCaller[];
+};
+
 export async function fetchIdleReceivers(days: DashboardRange, page = 1) {
   const qs = new URLSearchParams({
     days: String(days),
@@ -97,6 +129,45 @@ export async function fetchIdleReceivers(days: DashboardRange, page = 1) {
   return apiRequest<IdleReceiversPage>(
     `/admin/dashboard/idle-receivers?${qs.toString()}`,
   );
+}
+
+export async function fetchIdleCallers(days: DashboardRange, page = 1) {
+  const qs = new URLSearchParams({
+    days: String(days),
+    page: String(page),
+    limit: '10',
+  });
+  return apiRequest<IdleCallersPage>(
+    `/admin/dashboard/idle-callers?${qs.toString()}`,
+  );
+}
+
+/** Fetches one page of idle activity for receivers or callers, normalized to rows. */
+export async function fetchIdleActivity(
+  kind: 'receiver' | 'caller',
+  days: DashboardRange,
+  page = 1,
+): Promise<IdleActivityPage> {
+  if (kind === 'caller') {
+    const res = await fetchIdleCallers(days, page);
+    return {
+      rangeDays: res.rangeDays,
+      page: res.page,
+      pageSize: res.pageSize,
+      total: res.total,
+      totalPages: res.totalPages,
+      rows: res.callers.map(c => ({...c, age: null, level: null})),
+    };
+  }
+  const res = await fetchIdleReceivers(days, page);
+  return {
+    rangeDays: res.rangeDays,
+    page: res.page,
+    pageSize: res.pageSize,
+    total: res.total,
+    totalPages: res.totalPages,
+    rows: res.receivers,
+  };
 }
 
 export async function fetchDashboard({
