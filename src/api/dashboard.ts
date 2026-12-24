@@ -189,9 +189,69 @@ export async function fetchDashboard({
 
 export type FinancialPeriod = 'daily' | 'last7' | 'last30' | 'last90' | 'all';
 
+/** Cash view of the period: what callers paid, what is used, and where used cash went. */
+export type CashTrail = {
+  cashReceived: number;
+  coinsSold: number;
+  avgRatePerCoin: number;
+  unusedCoins: number;
+  freeRewardCoins: number;
+  unusedCash: number;
+  usedCash: number;
+  talk: {
+    coins: number;
+    cash: number;
+    calls: {coins: number; cash: number};
+    chat: {coins: number; cash: number};
+    admin: {cash: number; sharePct: number};
+    agent: {cash: number; sharePct: number};
+    receiver: {cash: number; sharePct: number};
+  };
+  bySource: {
+    calls: {cash: number; admin: number; agent: number; receiver: number};
+    chat: {cash: number; admin: number; agent: number; receiver: number};
+    gifts: {cash: number; admin: number; agent: number; receiver: number};
+  };
+  gifts: {
+    coins: number;
+    cash: number;
+    admin: {cash: number; sharePct: number};
+    agent: {cash: number; sharePct: number};
+    receiver: {cash: number; sharePct: number};
+  };
+  freeMinutes: {valueAtCoinRate: number; receiver: number; agent: number; admin: number};
+  receiverTotal: {atCoinRate: number; withFreeMinutes: number};
+  receiverEarned: {calls: number; chat: number; gifts: number; freeMinutes: number; total: number};
+  agentEarned: {calls: number; chat: number; gifts: number; freeMinutes: number; total: number};
+  adminEarned: {calls: number; chat: number; gifts: number; total: number; talkLoss: number};
+  adminCash: {
+    talkLoss: number;
+    callsCommission: number;
+    chatCommission: number;
+    giftsCommission: number;
+    total: number;
+  };
+  failedCalls: {
+    count: number;
+    coins: number;
+    cash: number;
+    zeroSecondCount: number;
+    zeroSecondCoins: number;
+  };
+  reconciliation: {
+    coinsSoldAllTime: number;
+    coinsUsedAllTime: number;
+    unusedWalletCoins: number;
+    otherCoins: number;
+  };
+  coinRateReferenceInr: number;
+  coinsPerRupee: number;
+};
+
 export type FinancialSummary = {
   period: FinancialPeriod;
   from: string;
+  cashTrail: CashTrail;
   recharge: {
     income: number;
     coinsConsumed: {talk: number; gifts: number; total: number};
