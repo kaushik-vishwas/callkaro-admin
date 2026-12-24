@@ -420,7 +420,11 @@ export function ReceiversPage({view = 'all'}: {view?: 'all' | 'top'}) {
                         className={styles.personCell}
                       >
                         <CallerAvatar name={receiver.name} />
-                        <span>{receiver.name}</span>
+                        <span>
+                          {receiver.name}
+                          <br />
+                          <small>{receiver.phone || '—'}</small>
+                        </span>
                       </Link>
                     </td>
                     <td>{receiver.code}</td>
