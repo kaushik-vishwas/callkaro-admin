@@ -103,3 +103,15 @@
   color: #6b7280;
   font-variant-numeric: tabular-nums;
 }
+
+.note {
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 400;
+  color: #6b7280;
+}
+
+.totalRow td {
+  font-weight: 700;
+  border-top: 1px solid #e5e7eb;
+}

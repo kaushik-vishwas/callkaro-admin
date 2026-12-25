@@ -2,8 +2,8 @@
   display: inline-grid;
   place-items: center;
   border-radius: 999px;
-  font-weight: 800;
-  color: #fff;
+  background: #dbeafe;
+  overflow: hidden;
   flex-shrink: 0;
 }
 

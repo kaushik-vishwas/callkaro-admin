@@ -379,6 +379,7 @@ export function ReceiversPage({view = 'all'}: {view?: 'all' | 'top'}) {
                 <tr>
                   <th>Receiver</th>
                   <th>Receiver ID</th>
+                  <th>Mobile</th>
                   <th>Assigned Agent</th>
                   <th>Calls</th>
                   <th>Total Talk Time</th>
@@ -399,7 +400,7 @@ export function ReceiversPage({view = 'all'}: {view?: 'all' | 'top'}) {
                 {!loading && rows.length === 0 ? (
                   <tr>
                     <td
-                      colSpan={tab === 'ideal' ? 15 : 14}
+                      colSpan={tab === 'ideal' ? 16 : 15}
                       className={styles.emptyCell}
                     >
                       <EmptyTableState
@@ -420,14 +421,11 @@ export function ReceiversPage({view = 'all'}: {view?: 'all' | 'top'}) {
                         className={styles.personCell}
                       >
                         <CallerAvatar name={receiver.name} />
-                        <span>
-                          {receiver.name}
-                          <br />
-                          <small>{receiver.phone || '—'}</small>
-                        </span>
+                        <span>{receiver.name}</span>
                       </Link>
                     </td>
                     <td>{receiver.code}</td>
+                    <td>{receiver.phone || '—'}</td>
                     <td>
                       <span className={styles.agentLink}>
                         {receiver.agentName}

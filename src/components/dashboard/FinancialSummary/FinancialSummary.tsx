@@ -362,9 +362,9 @@ export function FinancialSummary() {
 
               <Stat label={`${isAgent ? 'Agent' : 'Receiver'} gets from used cash`} value={inr(partyCash)} />
               <Stat
-                label="Platform top-up"
+                label="Credited above cash collected"
                 value={inr(partyTopUp)}
-                hint="Extra paid above the cash collected"
+                hint="Earnings are credited at the standard coin rate. Callers who paid with offers received more coins per ₹1, so cash collected is lower. Free welcome minutes are also included."
               />
               <Stat label={`Total credited to ${isAgent ? 'agents' : 'receivers'}`} value={inr(partyCredited)} emphasis />
 

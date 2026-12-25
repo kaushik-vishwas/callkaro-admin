@@ -19,6 +19,17 @@ export type AdminEarningsSummary = {
   netAdminAfterDeductions: number;
   /** Current coin value (coins per ₹1), as configured by the admin. */
   coinsPerRupee: number;
+  /** Same figures the dashboard uses (what callers actually paid), for the same period. */
+  cashBasis: {
+    moneyIn: number;
+    talkLoss: number;
+    callsCommission: number;
+    chatCommission: number;
+    giftsCommission: number;
+    receiverTopUp: number;
+    finalAdminCash: number;
+    withdrawable: number;
+  };
 };
 
 export async function fetchAdminEarnings(days: number) {

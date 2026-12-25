@@ -5,58 +5,28 @@ import styles from './AdminEarningsPage.module.css';
 
 const RANGES = [1, 7, 30, 90, 3650];
 
-type Line = {
-  label: string;
-  inr: number;
-  /** Exact coins for this line. Defaults to inr × coins-per-rupee. */
-  coins?: number;
-};
-
-type Section = {title: string; lines: Line[]};
-
-function coinsOf(line: Line, rate: number) {
-  return Math.round(line.coins ?? line.inr * rate);
-}
-
-function fmtCoins(n: number) {
-  return n.toLocaleString('en-IN');
-}
+type Row = {label: string; inr: number; note?: string};
 
 function fmtInr(n: number) {
   return '₹' + (Number(n) || 0).toLocaleString('en-IN', {maximumFractionDigits: 2});
 }
 
-function buildSections(s: AdminEarningsSummary): Section[] {
-  return [
-    {
-      title: 'Admin earnings',
-      lines: [
-        {label: 'Actual admin earnings (paid)', inr: s.actualAdmin},
-        {label: 'Talk-time loss (paid minutes)', inr: s.retained},
-      ],
-    },
-    {
-      title: 'Not counted in final',
-      lines: [
-        {label: 'Admin share from free minutes', inr: s.freeAdmin},
-        {label: 'Withdrawal platform fees', inr: s.withdrawalFees},
-        {label: 'Receiver payout on free minutes', inr: s.freeReceiver},
-        {label: 'Agent payout on free minutes', inr: s.freeAgent},
-        {label: 'Value at caller rate (free minutes)', inr: s.freeMinutesValue},
-      ],
-    },
-    {
-      title: 'Revenue',
-      lines: [
-        {label: 'Total revenue (paid minutes)', inr: s.paidGross},
-        {label: 'Free minutes gross (not revenue)', inr: s.freeGross},
-      ],
-    },
-    {
-      title: 'Recharges',
-      lines: [{label: 'Recharges paid', inr: s.rechargePaid, coins: s.rechargedCoins}],
-    },
-  ];
+function Table({rows}: {rows: Row[]}) {
+  return (
+    <table className={styles.table}>
+      <tbody>
+        {rows.map(row => (
+          <tr key={row.label}>
+            <td>
+              {row.label}
+              {row.note ? <div className={styles.note}>{row.note}</div> : null}
+            </td>
+            <td className={styles.num}>{fmtInr(row.inr)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
 }
 
 export function AdminEarningsPage() {
@@ -84,7 +54,7 @@ export function AdminEarningsPage() {
     };
   }, [days]);
 
-  const rate = summary?.coinsPerRupee ?? 25;
+  const cash = summary?.cashBasis;
 
   return (
     <DashboardShell>
@@ -107,33 +77,80 @@ export function AdminEarningsPage() {
         {error ? <p className={styles.error}>{error}</p> : null}
         {loading && !summary ? <p className={styles.muted}>Loading…</p> : null}
 
-        {summary ? (
+        {summary && cash ? (
           <>
-            {buildSections(summary).map(section => (
-              <section key={section.title} className={styles.section}>
-                <h2 className={styles.sectionTitle}>{section.title}</h2>
-                <table className={styles.table}>
-                  <tbody>
-                    {section.lines.map(line => (
-                      <tr key={line.label}>
-                        <td>{line.label}</td>
-                        <td className={styles.num}>{fmtCoins(coinsOf(line, rate))}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </section>
-            ))}
-
             <section className={styles.final}>
-              <p className={styles.finalLabel}>Final admin earnings (actual + talk-time loss)</p>
-              <p className={styles.finalCoins}>{fmtCoins(Math.round(summary.netAdmin * rate))} coins</p>
-              <p className={styles.finalInr}>{fmtInr(summary.netAdmin)}</p>
-              <p className={styles.finalLabel}>After deducting free-minute payouts (receiver + agent)</p>
-              <p className={styles.finalCoins}>
-                {fmtCoins(Math.round(summary.netAdminAfterDeductions * rate))} coins
-              </p>
-              <p className={styles.finalInr}>{fmtInr(summary.netAdminAfterDeductions)}</p>
+              <p className={styles.finalLabel}>Final admin cash (what the admin actually keeps)</p>
+              <p className={styles.finalInr}>{fmtInr(cash.finalAdminCash)}</p>
+              <p className={styles.finalLabel}>Withdrawable now (commission only, current rule)</p>
+              <p className={styles.finalInr}>{fmtInr(cash.withdrawable)}</p>
+            </section>
+
+            <section className={styles.section}>
+              <h2 className={styles.sectionTitle}>1. Money in: what callers paid</h2>
+              <Table
+                rows={[
+                  {label: 'Talk-time loss', inr: cash.talkLoss, note: 'Coins not billed for talk time'},
+                  {label: 'Calls commission', inr: cash.callsCommission},
+                  {label: 'Chat commission', inr: cash.chatCommission},
+                  {label: 'Gift commission', inr: cash.giftsCommission},
+                ]}
+              />
+              <table className={styles.table}>
+                <tbody>
+                  <tr className={styles.totalRow}>
+                    <td>Total money in</td>
+                    <td className={styles.num}>{fmtInr(cash.moneyIn)}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+
+            <section className={styles.section}>
+              <h2 className={styles.sectionTitle}>2. Deducted</h2>
+              <Table
+                rows={[
+                  {
+                    label: 'Receiver top-up',
+                    inr: -cash.receiverTopUp,
+                    note: 'Receivers credited more than the cash they were paid for (offers and free minutes)',
+                  },
+                ]}
+              />
+              <table className={styles.table}>
+                <tbody>
+                  <tr className={styles.totalRow}>
+                    <td>Final admin cash</td>
+                    <td className={styles.num}>{fmtInr(cash.finalAdminCash)}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+
+            <section className={styles.section}>
+              <h2 className={styles.sectionTitle}>3. Ledger detail (commission at standard coin rate)</h2>
+              <Table
+                rows={[
+                  {label: 'Commission on paid calls, chat and gifts', inr: summary.actualAdmin},
+                  {label: 'Talk-time loss (ledger)', inr: summary.retained},
+                  {label: 'Admin share from free minutes (not counted)', inr: summary.freeAdmin},
+                  {label: 'Receiver payout on free minutes', inr: summary.freeReceiver},
+                  {label: 'Agent payout on free minutes', inr: summary.freeAgent},
+                  {label: 'Withdrawal platform fees', inr: summary.withdrawalFees},
+                ]}
+              />
+            </section>
+
+            <section className={styles.section}>
+              <h2 className={styles.sectionTitle}>4. Revenue</h2>
+              <Table
+                rows={[
+                  {label: 'Revenue from paid minutes', inr: summary.paidGross},
+                  {label: 'Free minutes (not revenue)', inr: summary.freeGross},
+                  {label: 'Value of free minutes at caller rate', inr: summary.freeMinutesValue},
+                  {label: 'Recharges paid', inr: summary.rechargePaid},
+                ]}
+              />
             </section>
           </>
         ) : null}
